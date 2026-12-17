@@ -734,8 +734,8 @@
     viewCatalog.hidden = isReportDemo;
     viewDemoReport.hidden = !isReportDemo;
     document.title = isReportDemo
-      ? "정기 보고서 자동화 | Go×2 Maker"
-      : "Go×2 Maker | 업무 자동화 및 맞춤 프로그램 쇼케이스";
+      ? "정기 보고서 자동화 | Gox2Maker"
+      : "Gox2Maker | 업무 자동화 및 맞춤 프로그램 쇼케이스";
 
     updateMobileStickyCtaVisibility();
 
