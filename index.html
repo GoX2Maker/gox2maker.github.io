@@ -3,199 +3,542 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Go×2 Maker | 업무 자동화 · 맞춤 프로그램 · B2B 상세페이지 외주</title>
-  <meta name="description" content="6년 차 개발자 Go×2 Maker의 공식 외주 안내 페이지입니다. 엑셀·정기 보고서 자동화, 맞춤 프로그램·웹 개발, B2B 상세페이지·랜딩 제작을 단계별로 구축합니다." />
+  <title>Go×2 Maker | 업무 자동화 및 맞춤 프로그램 쇼케이스</title>
+  <meta name="description" content="매달 반복되는 엑셀 정리와 보고서 발송, 직접 눌러보고 맡겨보세요. 6년 차 개발자가 실무에 맞춰 만드는 업무 자동화 프로그램 데모와 D사 구축 사례를 확인하실 수 있습니다." />
+  <link rel="canonical" href="https://gox2maker.github.io/" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Go×2 Maker | 업무 자동화 · 맞춤 프로그램 · B2B 상세페이지" />
-  <meta property="og:description" content="엑셀·보고서 자동화(50만 원~), 사내 웹·프로그램 개발, 웹 랜딩+상세페이지+SNS 카드 올인원 제작." />
-  <meta property="og:image" content="report-automation/assets/stills/m0_excel_to_report.webp" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f172a'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='15' fill='%23a5b4fc'%3EG2%3C/text%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="styles.css" />
+  <meta property="og:url" content="https://gox2maker.github.io/" />
+  <meta property="og:title" content="Go×2 Maker | 업무 자동화 및 맞춤 프로그램 쇼케이스" />
+  <meta property="og:description" content="설치 없이 직접 데모를 눌러보며 우리 회사에 필요한 업무 자동화와 맞춤 프로그램 흐름을 확인해 보세요." />
+  <meta property="og:image" content="https://gox2maker.github.io/assets/og-showcase.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Go×2 Maker | 업무 자동화 및 맞춤 프로그램 쇼케이스" />
+  <meta name="twitter:description" content="설치 없이 직접 데모를 눌러보며 우리 회사에 필요한 업무 자동화와 맞춤 프로그램 흐름을 확인해 보세요." />
+  <meta name="twitter:image" content="https://gox2maker.github.io/assets/og-showcase.png" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23191f28'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='14' fill='%23ffffff'%3EG2%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css?v=20261217-9" />
 </head>
 <body>
-  <a class="skip-link" href="#top">본문 바로가기</a>
+  <a class="skip-link" href="#main-content">본문 바로가기</a>
 
   <header class="site-header">
     <div class="header-inner">
-      <a href="#top" class="brand-mark" aria-label="Go×2 Maker 홈">
-        <span>Go</span><span class="x2">×2</span><span class="maker">Maker</span>
+      <a href="#catalog" class="brand" data-go-catalog aria-label="Go×2 Maker 홈">
+        Go×2<span>Maker</span>
       </a>
 
-      <nav class="nav-links" aria-label="주요 메뉴">
-        <a href="#services">제공 서비스</a>
-        <a href="#cases">대표 사례</a>
-        <a href="#principles">진행 원칙</a>
+      <nav class="top-nav" aria-label="주요 메뉴">
+        <a href="#catalog" aria-current="page" data-go-catalog>데모</a>
+        <a href="cases/">구축 사례</a>
       </nav>
 
-      <a href="https://soomgo.com/profile/users/14540453" target="_blank" rel="noopener noreferrer" class="header-cta">숨고 무료 진단</a>
+      <a href="https://soomgo.com/profile/users/14540453" target="_blank" rel="noopener noreferrer" class="header-ext" aria-label="숨고 프로필 새 탭에서 열기">
+        <span class="header-ext-full">숨고 프로필</span>
+        <span class="header-ext-short">숨고</span>
+      </a>
     </div>
   </header>
 
-  <main id="top">
-    <section class="band band--paper">
-      <div class="container">
-        <h1 class="h1-hero">
-          반복 업무 자동화부터<br />
-          <span class="accent">맞춤 프로그램·상세페이지</span>까지,<br />
-          6년 차 개발자가 직접 만듭니다.
-        </h1>
-        <p class="lead">
-          코딩이나 AI를 몰라도 괜찮습니다. 현재 일하는 방식과 자료만 알려주시면
-          엑셀·보고서 자동화, 사내 웹·프로그램 개발, 전환형 B2B 상세페이지까지
-          우리 회사 실무에 꼭 맞게 단계별로 구축해 드립니다.
-        </p>
+  <main id="main-content">
+    <!-- =========================================================
+         VIEW 1: CRAFT GALLERY HOME (#catalog)
+         ========================================================= -->
+    <div id="view-catalog">
+      <section class="section section--hero">
+        <div class="container">
+          <h1 class="hero-title" id="catalogHeading" tabindex="-1">
+            매달 반복되는 엑셀 정리와 보고서 발송,<br />
+            직접 눌러보고 맡겨보세요.
+          </h1>
+          <p class="hero-sub">
+            6년 차 개발자가 회사 업무에 맞춰 만드는 <strong>업무 자동화와 맞춤 프로그램</strong>을 설치 없이 바로 체험해 보실 수 있습니다.
+          </p>
 
-        <div class="hero-actions">
-          <a href="https://soomgo.com/profile/users/14540453" target="_blank" rel="noopener noreferrer" class="btn btn-primary">숨고에서 무료 진단 받기</a>
-          <a href="#cases" class="btn btn-secondary">대표 구축 사례 보기</a>
+          <!-- Artifact-First Craft Gallery -->
+          <div class="gallery-grid">
+            <!-- Live Interactive Artifact -->
+            <article class="artifact-card artifact-card--live">
+              <div class="artifact-visual" data-open-demo="report-automation" role="button" tabindex="0" aria-label="정기 보고서 자동화 데모 열기">
+                <img src="assets/demo-report-thumb.webp" alt="거래처별 발행 현황, 자동 집계 차트 보고서, 이메일과 문자 발송 화면을 담은 정기 보고서 자동화 썸네일" width="1200" height="750" decoding="async" />
+              </div>
+
+              <div class="artifact-foot">
+                <div>
+                  <h2 class="artifact-title">정기 보고서 자동화</h2>
+                  <p class="artifact-caption">마감일 확인부터 발행 전 기간과 데이터 확인, PDF 작성과 이메일, 문자 발송까지</p>
+                </div>
+                <div class="artifact-actions">
+                  <button type="button" class="btn btn-blue btn-sm" data-open-demo="report-automation">체험하기</button>
+                  <a href="cases/report-automation/" class="btn btn-white btn-sm">사례 보기</a>
+                </div>
+              </div>
+            </article>
+
+            <!-- Frosted / Veiled Upcoming Works -->
+            <div class="upcoming-stack" aria-label="순차 공개 예정 데모">
+              <div class="veiled-card">
+                <div class="veiled-canvas" aria-hidden="true">
+                  <div class="veiled-silhouette">
+                    <span></span>
+                    <span></span>
+                  </div>
+                </div>
+                <div class="veiled-foot">
+                  <strong>다음 데모 준비 중</strong>
+                  <span>순차 공개</span>
+                </div>
+              </div>
+
+              <div class="veiled-card">
+                <div class="veiled-canvas veiled-canvas--alt" aria-hidden="true">
+                  <div class="veiled-silhouette">
+                    <span></span>
+                    <span></span>
+                  </div>
+                </div>
+                <div class="veiled-foot">
+                  <strong>다음 데모 준비 중</strong>
+                  <span>순차 공개</span>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
+      </section>
 
-        <div class="hero-meta">
-          <span><strong>경력</strong> · 6년 차 소프트웨어 개발자</span>
-          <span><strong>시작 예산</strong> · 경량 자동화 50만 원~ 단계별 진행</span>
-          <span><strong>계약 지원</strong> · 숨고 안전결제 · 세금계산서 · NDA</span>
+      <!-- Featured Case Studies Curation Band -->
+      <section class="section section--subtle">
+        <div class="container">
+          <div class="home-case-head">
+            <div>
+              <h2 class="section-title">실제 구축 사례</h2>
+              <p class="section-sub">
+                매번 반복되던 자료 취합과 문서 편집, 발송 업무를 D사 실무 흐름에 맞춰 자동화한 사례입니다.
+              </p>
+            </div>
+            <a href="cases/" class="quiet-link">구축 사례 전체 보기 →</a>
+          </div>
+
+          <div class="case-feature" style="margin-top: 32px;">
+            <div>
+              <div class="case-eyebrow-row" style="margin-bottom: 12px;">
+                <span class="case-context-tag">D사 구축 사례 (현장 운영 관리)</span>
+              </div>
+              <h3 class="featured-case-title">정기 보고서 자동화 시스템</h3>
+              <p class="featured-case-desc">
+                여러 거래처 현장의 주간, 월간 마감일 확인부터 발행 전 기간과 데이터 확인, 기존 회사 서식 PDF 작성과 보관,
+                이메일과 문자 동시 발송까지 한 화면에 모은 전용 프로그램입니다.
+              </p>
+
+              <ul class="case-facts">
+                <li><strong>입력 자료</strong> 엑셀(XLSX, CSV), 사내 DB</li>
+                <li><strong>주요 기능</strong> 마감일 확인, 발행 전 기간과 데이터 확인, PDF 보관, 이메일과 문자 발송</li>
+                <li><strong>제작 방식</strong> 가벼운 프로그램(20만 원~), 시스템 구축(500만 원~)</li>
+              </ul>
+
+              <div class="artifact-actions" style="margin-top: 24px;">
+                <a href="cases/report-automation/" class="btn btn-blue btn-sm">D사 구축 사례 자세히 보기</a>
+                <button type="button" class="btn btn-white btn-sm" data-open-demo="report-automation">라이브 데모 체험</button>
+              </div>
+            </div>
+
+            <a href="cases/report-automation/" class="case-visual" aria-label="D사 정기 보고서 자동화 시스템 구축 사례 보기">
+              <img src="assets/case-report/hero-workspace.webp?v=20261217-3" alt="거래처별 발행 현황, 발행 전 확인, 회사 서식 PDF 보고서, 이메일과 문자 발송을 한곳에 모은 정기 보고서 자동화 화면" width="1200" height="760" loading="lazy" decoding="async" />
+            </a>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section class="band band--white" id="services">
-      <div class="container">
-        <h2 class="h2-section">실무에 바로 쓰는 3가지 외주 영역을 직접 구축합니다.</h2>
-        <p class="lead">
-          기획부터 개발, 실사용 보완까지 외주 재하청 없이 1:1로 투명하게 진행합니다.
-        </p>
+      <!-- Clean Borderless Principles -->
+      <section class="section">
+        <div class="container">
+          <h2 class="section-title">진행 방식</h2>
+          <ul class="principles-grid">
+            <li>
+              <h3>규모에 맞춘 두 가지 제작 방식</h3>
+              <p>반복 작업 하나만 빠르게 푸는 가벼운 프로그램(20만 원~)부터 전체 업무를 묶는 시스템 구축(500만 원~)까지 회사 규모에 맞춰 선택할 수 있습니다.</p>
+            </li>
+            <li>
+              <h3>월 구독료 없는 전용 납품</h3>
+              <p>담당자 PC에서 실행하는 프로그램은 월 유지비가 0원이며, 문자 발송이나 서버 비용도 회사 계정에 실비로만 연결합니다.</p>
+            </li>
+            <li>
+              <h3>안전한 결제와 6개월 무상 수정</h3>
+              <p>숨고 안전 결제(숨고페이)와 계좌 이체를 지원하며, 필요 시 세금계산서 발행과 표준 계약서 작성도 가능합니다. 납품 후 6개월 동안 계약 범위 안의 오류를 무상으로 수정해 드립니다.</p>
+            </li>
+            <li>
+              <h3>사내 자료 보호와 비밀유지</h3>
+              <p>민감한 자료가 외부로 나가지 않는 사내 PC 환경으로 구축할 수 있고, 계약서 비밀유지 조항 작성도 가능합니다.</p>
+            </li>
+          </ul>
 
-        <ol class="service-ledger">
-          <li class="service-row">
-            <span class="service-num">01</span>
+          <div class="hub-consult-strip home-consult-strip">
             <div>
-              <h3 class="service-title">업무 자동화 · 정기 보고서</h3>
-              <span class="service-tag">50만 원~ · 약 1주~1개월</span>
+              <strong>우리 회사 업무도 자동화할 수 있을지 궁금하신가요?</strong>
+              <p>따로 기획서를 준비하지 않으셔도 지금 쓰시는 엑셀이나 보고서 양식 캡처만 보내주시면 견적을 안내해 드립니다. 가벼운 프로그램(20만 원~)과 시스템 구축(500만 원~) 중 알맞은 제작 방식을 함께 제안해 드립니다.</p>
             </div>
-            <div>
-              <p class="service-desc">
-                매주·매월 반복되는 엑셀 취합, 보고서 PDF 생성, 이메일·문자 발송 업무를
-                기존 회사 양식과 직인 그대로 전용 프로그램으로 자동화합니다.
-              </p>
-              <p class="service-bullets">엑셀(XLSX/CSV) 연동 · 누락 데이터 사전 잠금 · 본문 표/차트 PDF · 메일/LMS 동시 발송</p>
+            <div class="artifact-actions">
+              <a href="https://soomgo.com/profile/users/14540453" target="_blank" rel="noopener noreferrer" class="btn btn-blue btn-sm">숨고에서 문의하기</a>
+              <button type="button" class="btn btn-soft-blue btn-sm" data-open-demo="report-automation">라이브 데모 체험</button>
+              <button type="button" class="btn btn-soft btn-sm" data-copy-consult="home">문의 문구 복사</button>
             </div>
-            <a href="report-automation/" class="service-link">상세페이지 보기 →</a>
-          </li>
+          </div>
+        </div>
+      </section>
+    </div>
 
-          <li class="service-row">
-            <span class="service-num">02</span>
-            <div>
-              <h3 class="service-title">맞춤 프로그램 · 웹/알림 개발</h3>
-              <span class="service-tag">범위별 단계 계약</span>
+    <!-- =========================================================
+         VIEW 2: GUIDED 3-CLICK REPORT MANAGEMENT DEMO
+         ========================================================= -->
+    <div id="view-demo-report" hidden>
+      <div class="demo-header-bar">
+        <div class="container">
+          <div class="demo-header-row">
+            <div class="demo-title-block">
+              <div class="demo-nav-top">
+                <button type="button" class="back-link" data-go-catalog>← 데모 목록</button>
+                <button type="button" class="tour-replay-btn tour-replay-btn--mobile" id="btnReplayTourMobile" data-replay-tour>체험 안내</button>
+              </div>
+              <h1 class="demo-page-title" id="demoHeading" tabindex="-1">정기 보고서 자동화</h1>
             </div>
-            <div>
-              <p class="service-desc">
-                기성 SaaS로 해결되지 않는 사내 전용 업무 툴, 고객 예약·접수 웹페이지,
-                문자·알림 발송 시스템, 데이터 수집(크롤링) 및 모니터링 프로그램을 개발합니다.
-              </p>
-              <p class="service-bullets">PC 실행형 툴 · 사내 웹 대시보드 · 예약/접수 웹 · 문자 알림 · 데이터 수집</p>
-            </div>
-            <a href="https://soomgo.com/profile/users/14540453" target="_blank" rel="noopener noreferrer" class="service-link">숨고에서 상담 →</a>
-          </li>
 
-          <li class="service-row">
-            <span class="service-num">03</span>
-            <div>
-              <h3 class="service-title">B2B 상세페이지 · 랜딩 올인원</h3>
-              <span class="service-tag">웹 + 상세 이미지 + SNS 3종</span>
-            </div>
-            <div>
-              <p class="service-desc">
-                IT·자동화·전문직·B2B 서비스를 대상으로 반응형 웹 랜딩페이지,
-                숨고·크몽 1080px 상세 이미지, 인스타·스레드 4:5 카드뉴스를 한 번의 기획으로 일관 제작합니다.
-              </p>
-              <p class="service-bullets">반응형 HTML 랜딩 · 모바일 가독성 상세 PNG 세트 · 4:5 카드뉴스 자동 추출</p>
-            </div>
-            <a href="report-automation/?preview=1" class="service-link">3종 데모 보기 →</a>
-          </li>
-        </ol>
-      </div>
-    </section>
-
-    <section class="band band--paper" id="cases">
-      <div class="container">
-        <h2 class="h2-section">대표 구축 사례 : 정기 보고서 자동화 시스템</h2>
-        <p class="lead">
-          실제 업무 자동화 구축 사례이자, 웹 랜딩·숨고 상세·SNS 카드 3종이 하나의 소스로 구현된 레퍼런스입니다.
-        </p>
-
-        <div class="case-grid">
-          <div>
-            <ul class="case-list">
-              <li>기존 엑셀 시트 집계 → 요약 KPI·추이 차트·항목 표 PDF 자동 생성</li>
-              <li>필수 데이터 누락 감지 시 생성 버튼 자동 잠금으로 오발송 예방</li>
-              <li>이메일 PDF 첨부 + 문자 모바일 열람 링크 미리보기 후 동시 발송</li>
-              <li>표지·제출문·법인 직인까지 기존 회사 양식 그대로 모바일 최적화</li>
-            </ul>
-
-            <div class="case-actions">
-              <a href="report-automation/" class="btn btn-primary">보고서 자동화 상세 보기</a>
-              <a href="report-automation/?preview=1" class="btn btn-secondary">웹·숨고·SNS 3종 데모</a>
+            <div class="demo-header-actions" id="demoHeaderActions">
+              <button type="button" class="tour-replay-btn tour-replay-btn--desktop" id="btnReplayTour" data-replay-tour>체험 안내</button>
+              <a href="cases/report-automation/" class="btn btn-soft btn-sm">D사 구축 사례</a>
+              <button type="button" class="btn btn-soft-blue btn-sm" id="btnCopyConsult" data-copy-consult="demo">문의 문구 복사</button>
             </div>
           </div>
 
-          <figure class="case-figure">
-            <img src="report-automation/assets/stills/m0_excel_to_report.webp" alt="원본 엑셀에서 표와 차트가 포함된 본문 PDF로 자동 변환되는 예시" width="1000" height="620" loading="lazy" decoding="async" />
-            <figcaption class="case-caption">예시 데이터 기반 엑셀 집계 → 본문 PDF 자동 변환 화면</figcaption>
-          </figure>
-        </div>
-      </div>
-    </section>
-
-    <section class="band band--dark" id="principles">
-      <div class="container">
-        <h2 class="h2-section">처음 맡기시는 기업도 안심할 수 있는 4가지 진행 원칙</h2>
-        <p class="lead">
-          불필요한 과잉 개발을 권하지 않습니다. 효과가 가장 큰 범위부터 투명하게 검증합니다.
-        </p>
-
-        <ul class="principle-grid">
-          <li class="principle-item">
-            <h3>50만 원부터 단계별 맞춤 시작</h3>
-            <p>처음부터 대형 계약을 강요하지 않습니다. 가장 급한 핵심 기능 1건부터 구축해 실무 효과를 확인한 뒤 확장할 수 있습니다.</p>
-          </li>
-          <li class="principle-item">
-            <h3>구독료 없는 전용 구축</h3>
-            <p>사내 PC 실행형은 월 유지비 0원이며, 웹·문자 발송이 필요한 경우에도 회사 계정에 직결해 실비만 투명하게 발생합니다.</p>
-          </li>
-          <li class="principle-item">
-            <h3>계약서 · 세금계산서 · 30일 무상 안정화</h3>
-            <p>숨고 안전결제(숨고페이), 표준 계약서, 세금계산서 발행을 지원하며 납품 후 30일간 계약 범위 내 오류를 무상 보완합니다.</p>
-          </li>
-          <li class="principle-item">
-            <h3>사내 보안(NDA) 및 로컬 실행 지원</h3>
-            <p>민감한 사내 데이터를 외부로 보내지 않는 로컬·사내 서버 환경 구축과 비밀유지(NDA) 조항 반영이 가능합니다.</p>
-          </li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="band band--white">
-      <div class="container">
-        <div class="cta-panel">
-          <div>
-            <h2>지금 겪고 계신 반복 업무나 프로젝트,<br />부담 없이 무료 진단부터 받아보세요.</h2>
-            <p>
-              민감한 정보를 가린 샘플 자료 1건이나 간단한 요구사항만 숨고 채팅으로 보내주시면,
-              구현 가능 범위와 단계별 예상 견적을 24시간 내에 정리해 드립니다.
-            </p>
+          <!-- Row 1: Live Client Queue (Desktop Chips / Mobile Select) -->
+          <div class="queue-bar" aria-label="거래처별 실시간 발행 현황">
+            <div class="queue-chips" id="queueChips" role="group" aria-label="거래처 선택"></div>
+            <select id="mobileSiteSelect" class="mobile-site-select" aria-label="거래처 선택"></select>
+            <button type="button" class="queue-archive-btn" id="btnToggleArchive" aria-pressed="false">전체 현황 (미발행 2)</button>
           </div>
-          <a href="https://soomgo.com/profile/users/14540453" target="_blank" rel="noopener noreferrer" class="btn btn-light">숨고 프로필에서 상담하기</a>
+
+          <!-- Row 2: Calm 3-Step Guided Stepper -->
+          <nav class="guided-stepper" id="guidedStepper" aria-label="3단계 체험 순서">
+            <button type="button" class="step-tab" data-step="1" aria-current="step">
+              <span class="step-num">1</span>
+              <span>발행 전 확인</span>
+            </button>
+            <button type="button" class="step-tab" data-step="2">
+              <span class="step-num">2</span>
+              <span>보고서 확인<span class="step-label-extra"> 및 보관</span></span>
+            </button>
+            <button type="button" class="step-tab" data-step="3">
+              <span class="step-num">3</span>
+              <span>담당자 발송</span>
+            </button>
+          </nav>
         </div>
       </div>
-    </section>
+
+      <section style="padding: 4px 0 72px;">
+        <div class="container">
+          <!-- Full Status & Archive Board -->
+          <div class="archive-shell" id="panelArchive" hidden>
+            <div class="archive-top">
+              <div class="archive-filters" role="group" aria-label="발행 상태 필터">
+                <button type="button" class="archive-filter" data-archive-filter="all" aria-pressed="true" id="filterAll">전체 (4)</button>
+                <button type="button" class="archive-filter" data-archive-filter="pending" aria-pressed="false" id="filterPending">미발행 (2)</button>
+                <button type="button" class="archive-filter" data-archive-filter="stored" aria-pressed="false" id="filterStored">보관 (1)</button>
+                <button type="button" class="archive-filter" data-archive-filter="sent" aria-pressed="false" id="filterSent">발송 완료 (1)</button>
+              </div>
+            </div>
+
+            <ul class="archive-list" id="archiveList" aria-label="거래처별 월간 발행 현황 목록"></ul>
+          </div>
+
+          <!-- Unified App Window Shell -->
+          <div class="app-shell" id="demoAppShell">
+            <!-- Left Compact Guided Sidebar (Step 1 or Step 2 only; Hidden on Step 3) -->
+            <aside class="app-sidebar" aria-label="단계별 실행 및 설정">
+              <!-- STEP 1 SIDEBAR -->
+              <div class="sidebar-group" id="step1Sidebar">
+                <span class="group-label" id="activeSiteHint">A현장 기본 설정 자동 적용됨</span>
+
+                <div class="status-note status-note--ok" id="validationBox" role="status" aria-live="polite">
+                  <strong id="validationTitle">발행 전 확인 완료</strong>
+                  <span id="validationDesc">계약 기간과 보고 기간 정상 (6개 구역, 총 220건) — 바로 PDF를 만들 수 있습니다.</span>
+                </div>
+
+                <!-- Curiosity Trigger for Empty Period Blocking -->
+                <div class="test-trigger-row">
+                  <button type="button" class="test-trigger" id="btnToggleEmpty">기간에 데이터가 없으면 어떻게 막히나요?</button>
+                  <button type="button" class="test-trigger test-trigger--restore" id="btnRestoreNormal" hidden>정상 데이터로 복구</button>
+                </div>
+
+                <!-- Progressive Disclosure Accordion (Closed by Default) -->
+                <details class="disclosure" id="editDetails">
+                  <summary>우리 회사 이름과 수치로 바꿔보기 (선택)</summary>
+                  <div class="disclosure-body">
+                    <div class="field-pair">
+                      <div class="field">
+                        <label for="clientNameInput">고객사명</label>
+                        <input type="text" id="clientNameInput" class="control" value="A현장" maxlength="24" />
+                      </div>
+                      <div class="field">
+                        <label for="issuerNameInput">발행 회사</label>
+                        <input type="text" id="issuerNameInput" class="control" value="(주)넥스트리포트" maxlength="24" />
+                      </div>
+                    </div>
+
+                    <div class="field">
+                      <span class="field-title" id="reportTypeLabel">보고서 유형</span>
+                      <div class="type-segment" role="group" aria-labelledby="reportTypeLabel">
+                        <button type="button" data-report-type="주간" aria-pressed="false">주간</button>
+                        <button type="button" data-report-type="월간" aria-pressed="true">월간</button>
+                        <button type="button" data-report-type="최종" aria-pressed="false">최종</button>
+                      </div>
+                    </div>
+
+                    <div class="field">
+                      <label for="summaryNoteInput">회차별 요약 비고</label>
+                      <input type="text" id="summaryNoteInput" class="control" value="전 구역 기준선 95% 이상 안정적으로 운영 중이며 특이사항 없음" maxlength="80" />
+                    </div>
+
+                    <div class="file-row">
+                      <div class="file-meta">
+                        <span class="file-name" id="virtualFileName">2026_11월_A현장_집계.xlsx</span>
+                        <span class="file-sub" id="virtualFileMeta">6개 시트 취합 완료 (11월 정상)</span>
+                      </div>
+                      <button type="button" class="file-switch-btn" id="btnVirtualUpload">다른 월 샘플</button>
+                      <div class="upload-line" id="uploadProgress">
+                        <div class="upload-line-fill" id="uploadProgressBar"></div>
+                      </div>
+                    </div>
+
+                    <div class="data-scroll">
+                      <table class="data-table" aria-label="원본 집계표">
+                        <thead>
+                          <tr>
+                            <th scope="col">현장</th>
+                            <th scope="col">점검(건)</th>
+                            <th scope="col">정상률(%)</th>
+                          </tr>
+                        </thead>
+                        <tbody id="sheetBody"></tbody>
+                        <tfoot>
+                          <tr>
+                            <td id="sheetFooterLabel">합계 (6개 시트)</td>
+                            <td id="sheetTotalCount">220건</td>
+                            <td id="sheetAvgRate">97.7%</td>
+                          </tr>
+                        </tfoot>
+                      </table>
+                    </div>
+                  </div>
+                </details>
+
+                <!-- Single Primary Blue CTA (At Bottom After Controls) -->
+                <button type="button" class="btn btn-blue sidebar-next-cta" id="btnGenerateReport">
+                  <span id="generateBtnLabel">1. PDF 생성 및 보관함 저장 →</span>
+                </button>
+              </div>
+
+              <!-- STEP 2 SIDEBAR -->
+              <div class="sidebar-group" id="step2Sidebar" hidden>
+                <span class="group-label">보관함 저장 완료</span>
+
+                <div class="status-note status-note--ok">
+                  <strong id="step2StatusTitle">보고서가 보관함에 저장되었습니다</strong>
+                  <span id="step2StatusDesc">오른쪽에서 표지와 직인, 차트를 확인한 뒤 담당자에게 바로 발송해 보세요.</span>
+                </div>
+
+                <!-- Unlocked Auxiliary Tools (Available ONLY After Generation) -->
+                <div class="step2-tools">
+                  <button type="button" class="btn btn-soft btn-sm" id="btnPrintPdf">PDF 파일 내려받기 (3페이지 인쇄)</button>
+
+                  <div class="step2-share-row" aria-label="보안 공유 링크">
+                    <select id="shareExpiry" class="share-select" aria-label="공유 링크 만료 기간">
+                      <option value="7d">링크 7일 유효</option>
+                      <option value="30d" selected>링크 30일 유효</option>
+                      <option value="none">만료 없음</option>
+                    </select>
+                    <button type="button" class="btn btn-soft btn-sm" id="btnCopyShareLink">보안 링크 복사</button>
+                  </div>
+                </div>
+
+                <!-- Single Primary Blue CTA (At Bottom After Download/Share Tools) -->
+                <button type="button" class="btn btn-blue sidebar-next-cta" id="btnGoToSend">2. 발송 내용 확인하기 →</button>
+
+                <button type="button" class="back-link" id="btnBackToStep1" style="margin-top: 2px;">← 데이터 다시 수정하기</button>
+              </div>
+            </aside>
+
+            <!-- Right / Full Studio Stage -->
+            <section class="app-stage" id="demoOutputPanel" aria-label="보고서 미리보기 및 발송 무대">
+              <!-- STEP 1 & 2 STAGE: CLEAN REPORT PREVIEW -->
+              <div class="stage-body" id="panelDoc">
+                <div class="doc-controls">
+                  <div class="page-switcher" id="pageSwitcher" role="group" aria-label="보고서 페이지 전환">
+                    <button type="button" data-doc-page="1" aria-pressed="false">1p 표지</button>
+                    <button type="button" data-doc-page="2" aria-pressed="false">2p 제출문과 직인</button>
+                    <button type="button" data-doc-page="3" aria-pressed="true">3p 집계와 차트</button>
+                  </div>
+                  <span class="micro-hint" id="step1PreviewTag">생성 전 미리보기</span>
+                  <span class="step2-saved-pill" id="step2SavedPill" hidden>보관함 저장 완료</span>
+                  <button type="button" class="btn btn-white btn-sm" id="btnToggleMobileView" aria-pressed="false" hidden>모바일 보기</button>
+                </div>
+
+                <div class="paper-wrap" id="docStage">
+                  <div class="paper-sheet" id="docSheet" aria-live="polite"></div>
+                </div>
+              </div>
+
+              <!-- STEP 3 STAGE: FOCUSED MULTI-CHANNEL DELIVERY -->
+              <div class="stage-body" id="panelSend" hidden>
+                <div class="send-summary-bar">
+                  <div>
+                    <span class="send-summary-text" id="sendSummaryText">이메일(PDF 첨부)과 문자(다운로드 링크) 동시 발송</span>
+                    <span class="send-summary-sub" id="sendSummarySub">받는 사람 2명(이메일 2명, 문자 2명), 연락처 없는 1명 자동 제외</span>
+                  </div>
+                  <button type="button" class="back-link" id="btnBackToStep2">← 보고서 다시 보기</button>
+                </div>
+
+                <div class="carrier-notice" id="carrierNotice">
+                  문자는 통신사 정책상 PDF 파일을 직접 첨부할 수 없어, 바로 열어볼 수 있는 보안 다운로드 링크를 대신 넣어 보냅니다.
+                </div>
+
+                <!-- Collapsed Advanced Delivery Controls (Closed by Default!) -->
+                <details class="disclosure" id="sendSettingsDetails" style="background: #ffffff;">
+                  <summary>발송 방법, 문구, 받는 사람 바꾸기</summary>
+                  <div class="disclosure-body">
+                    <div class="send-controls-grid">
+                      <div class="sidebar-group">
+                        <span class="send-block-title">전달 채널</span>
+                        <div class="type-segment" role="group" aria-label="전달 채널 선택">
+                          <button type="button" data-send-channel="email" aria-pressed="false">이메일</button>
+                          <button type="button" data-send-channel="sms" aria-pressed="false">문자</button>
+                          <button type="button" data-send-channel="both" aria-pressed="true">이메일+문자</button>
+                        </div>
+
+                        <span class="send-block-title" style="margin-top: 4px;">문서 전달 방식</span>
+                        <div class="type-segment" style="grid-template-columns: repeat(2, minmax(0, 1fr));" role="group" aria-label="문서 전달 방식 선택">
+                          <button type="button" data-delivery-mode="pdf" aria-pressed="true">PDF 파일 첨부</button>
+                          <button type="button" data-delivery-mode="link" aria-pressed="false">보안 열람 링크</button>
+                        </div>
+                      </div>
+
+                      <div class="sidebar-group">
+                        <span class="send-block-title">문구 템플릿</span>
+                        <div class="type-segment" role="group" aria-label="전달 문구 템플릿 선택">
+                          <button type="button" data-msg-template="standard" aria-pressed="true">표준 전달</button>
+                          <button type="button" data-msg-template="compact" aria-pressed="false">간결(SMS)</button>
+                          <button type="button" data-msg-template="note" aria-pressed="false">비고 강조</button>
+                        </div>
+
+                        <div class="send-block-head" style="margin-top: 4px;">
+                          <span class="send-block-title">수신 담당자</span>
+                          <button type="button" class="file-switch-btn" id="btnAddContact" style="background: var(--bg-subtle);">+ 주소록 추가</button>
+                        </div>
+                        <ul class="recipient-list" id="recipientList" aria-label="수신 담당자 목록"></ul>
+                      </div>
+                    </div>
+                  </div>
+                </details>
+
+                <!-- Side-by-Side Live Previews -->
+                <div class="send-previews-grid">
+                  <div class="msg-card" id="emailPreviewCard">
+                    <div class="send-block-head">
+                      <span class="msg-kind">이메일 미리보기</span>
+                      <span class="micro-hint" id="emailDeliveryTag">PDF 첨부</span>
+                    </div>
+                    <div class="msg-subject" id="emailSubject"></div>
+                    <div class="msg-body" id="emailBody"></div>
+                    <span class="msg-attach" id="emailAttachName"></span>
+                  </div>
+
+                  <div class="msg-card" id="smsPreviewCard">
+                    <div class="send-block-head">
+                      <span class="msg-kind msg-kind--sms">문자 미리보기</span>
+                      <span class="byte-meta" id="smsByteMeta">173 B (LMS 장문)</span>
+                    </div>
+                    <div class="msg-body" id="smsBody"></div>
+                  </div>
+                </div>
+
+                <!-- Single Primary Blue CTA -->
+                <div class="send-actions">
+                  <button type="button" class="btn btn-blue" id="btnSimulateSend">3. 담당자에게 발송하기 (체험)</button>
+                  <span class="micro-hint" id="sendHint">발송 즉시 상단 거래처 상태가 ‘발송 완료’로 바뀝니다.</span>
+                </div>
+
+                <div class="next-pending-bar" id="nextPendingBar" hidden>
+                  <span id="nextPendingText">남은 미발행 거래처가 있습니다.</span>
+                  <div class="artifact-actions">
+                    <button type="button" class="btn btn-blue btn-sm" id="btnNextPending">남은 미발행 이어서 처리 →</button>
+                    <button type="button" class="btn btn-soft btn-sm" id="btnOpenArchiveAfterSend">전체 현황 보기</button>
+                  </div>
+                </div>
+
+                <ul class="log-list" id="sendLog" aria-live="polite"></ul>
+
+                <div class="post-send-consult" id="postSendConsult" hidden>
+                  <div>
+                    <strong id="postSendTitle">이 흐름 중 필요한 기능만 골라 구축할 수 있습니다</strong>
+                    <p id="postSendDesc">따로 기획서를 준비하지 않으셔도 지금 쓰시는 엑셀이나 보고서 양식 캡처만 보내주시면 견적을 안내해 드립니다. 가벼운 프로그램(20만 원~)과 시스템 구축(500만 원~) 중 우리 회사에 맞는 제작 방식을 함께 안내해 드립니다.</p>
+                  </div>
+                  <div class="artifact-actions">
+                    <a href="https://soomgo.com/profile/users/14540453" target="_blank" rel="noopener noreferrer" class="btn btn-blue btn-sm">숨고에서 문의하기</a>
+                    <button type="button" class="btn btn-soft-blue btn-sm" id="btnPostSendCopy" data-copy-consult="demo">문의 문구 복사</button>
+                    <a href="cases/report-automation/#scope-budget" class="btn btn-soft btn-sm">D사 사례와 비용 안내 보기</a>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <div class="demo-reassure-strip" id="demoReassureStrip">
+            <span>반복 작업 하나만 해결하는 <strong>가벼운 프로그램(20만 원~)</strong>부터 전체 업무를 묶는 <strong>시스템 구축(500만 원~)</strong>까지 선택할 수 있습니다.</span>
+            <a href="cases/report-automation/#scope-budget" class="quiet-link">제작 방식과 비용 보기 →</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mobile Sticky Single Primary CTA -->
+      <div class="mobile-sticky-cta" id="mobileStickyCta">
+        <button type="button" class="btn btn-blue" id="btnMobileStickyAction">1. PDF 생성 및 보관함 저장 →</button>
+        <a href="https://soomgo.com/profile/users/14540453" target="_blank" rel="noopener noreferrer" class="btn btn-blue" id="linkMobileStickySoomgo" hidden>숨고에서 문의하기 ↗</a>
+      </div>
+
+      <!-- 2-Step Interactive Spotlight Tour -->
+      <div class="tour-layer" id="tourLayer" role="dialog" aria-modal="true" aria-labelledby="tourTitle" hidden>
+        <div class="tour-click-shield" id="tourClickShield"></div>
+        <div class="tour-spotlight" id="tourSpotlight" aria-hidden="true"></div>
+        <div class="tour-card" id="tourCard">
+          <div class="tour-card-top">
+            <span class="tour-progress" id="tourProgress">1 / 2</span>
+            <button type="button" class="tour-skip" id="btnTourSkip">건너뛰기</button>
+          </div>
+          <h2 class="tour-title" id="tourTitle">파란 버튼만 순서대로 눌러 보세요</h2>
+          <p class="tour-desc" id="tourDesc">PDF 생성부터 담당자 발송까지, 실제 업무 흐름을 3단계로 바로 확인하실 수 있습니다.</p>
+          <div class="tour-foot">
+            <div class="tour-dots" id="tourDots" aria-hidden="true">
+              <span class="is-active"></span>
+              <span></span>
+            </div>
+            <button type="button" class="btn btn-blue btn-sm" id="btnTourNext">다음</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Clean Full 3-Page Print Output -->
+      <div class="print-full-report" id="printFullReport" aria-hidden="true"></div>
+    </div>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
       <span>Go×2 Maker · 6년 차 소프트웨어 개발자</span>
-      <span>업무 자동화 · 맞춤 프로그램 · B2B 상세페이지 제작</span>
+      <span>업무 자동화, 맞춤 프로그램, 웹 구축</span>
     </div>
   </footer>
+
+  <script src="showcase.js?v=20261217-9"></script>
 </body>
 </html>
