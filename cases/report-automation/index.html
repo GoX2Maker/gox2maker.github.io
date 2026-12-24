@@ -18,7 +18,7 @@
   <meta name="twitter:description" content="마감일 확인, 발행 전 확인, 거래처별 서식 PDF 작성, 이메일과 문자 발송 화면과 가벼운 프로그램(20만 원~)부터 시스템 구축(500만 원~)까지 제작 방식과 비용을 확인해 보세요." />
   <meta name="twitter:image" content="https://gox2maker.github.io/assets/og-showcase.png?v=20261217-10" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23191f28'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='14' fill='%23ffffff'%3EG2%3C/text%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="../../styles.css?v=20261217-10" />
+  <link rel="stylesheet" href="../../styles.css?v=20261224-5" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">본문 바로가기</a>
@@ -31,7 +31,11 @@
 
       <nav class="top-nav" aria-label="주요 메뉴">
         <a href="../../#catalog">데모</a>
-        <a href="../" aria-current="page">구축 사례</a>
+        <a href="../" aria-current="page">
+          <span class="nav-label-full">구축 사례</span>
+          <span class="nav-label-short">사례</span>
+        </a>
+        <a href="../../pricing/">비용·진행</a>
       </nav>
 
       <a href="https://soomgo.com/profile/users/14540453" target="_blank" rel="noopener noreferrer" class="header-ext" aria-label="숨고 프로필 새 탭에서 열기">
@@ -94,7 +98,6 @@
           <a href="#work-shift">도입 전후 변화</a>
           <a href="#core-screens">핵심 화면</a>
           <a href="#scope-budget">비용 안내</a>
-          <a href="#faq">자주 묻는 질문</a>
         </div>
         <div class="case-toc-actions" role="group" aria-label="빠른 문의 및 체험">
           <a href="https://soomgo.com/profile/users/14540453" target="_blank" rel="noopener noreferrer" class="btn btn-blue">숨고 문의</a>
@@ -286,206 +289,27 @@
       </div>
     </section>
 
-    <!-- 5. Phased Scope & Budget -->
+    <!-- 5. Pricing & FAQ Summary Bridge (+ Focused Bottom Conversion) -->
     <section class="section section--divider" id="scope-budget">
       <div class="container">
-        <h2 class="section-title">제작 방식과 비용</h2>
-        <p class="section-sub">
-          업무 규모와 필요한 기능에 따라 두 가지 방식으로 제작합니다. 두 방식을 먼저 비교해 보시고 아래에서 상세 범위를 확인해 보세요.
-        </p>
-
-        <div class="scope-compare-tabs" role="tablist" aria-label="제작 방식 비교">
-          <button
-            type="button"
-            class="scope-compare-tab"
-            id="scope-tab-light"
-            data-scope-tab="light"
-            role="tab"
-            aria-selected="false"
-            aria-controls="scope-panel-light"
-            tabindex="-1"
-          >
-            <span class="scope-tab-badge">부담 없는 시작</span>
-            <span class="scope-tab-name">가벼운 프로그램</span>
-            <strong class="scope-tab-price">20만 원~</strong>
-            <span class="scope-tab-summary">3일~1주, PC 단독, 월 0원</span>
-            <span class="scope-tab-state" data-scope-tab-state>상세 보기</span>
-          </button>
-
-          <button
-            type="button"
-            class="scope-compare-tab is-selected"
-            id="scope-tab-system"
-            data-scope-tab="system"
-            role="tab"
-            aria-selected="true"
-            aria-controls="scope-panel-system"
-            tabindex="0"
-          >
-            <span class="scope-tab-badge scope-tab-badge--featured">D사 사례 적용</span>
-            <span class="scope-tab-name">시스템 구축</span>
-            <strong class="scope-tab-price">500만 원~</strong>
-            <span class="scope-tab-summary">4주 내외, 전체 흐름 통합</span>
-            <span class="scope-tab-state" data-scope-tab-state>상세 보기 ✓</span>
-          </button>
-        </div>
-
-        <div class="scope-grid scope-grid--white">
-          <article class="scope-col" id="scope-panel-light" data-scope-panel="light" role="tabpanel" aria-labelledby="scope-tab-light">
-            <span class="scope-badge">부담 없는 시작</span>
-            <h3 class="scope-name">가벼운 프로그램</h3>
-            <div class="scope-price-row">
-              <strong class="scope-price">20만 원~</strong>
-              <span class="scope-time">보통 3일에서 1주 소요</span>
-            </div>
-            <p class="scope-desc">담당자 PC에서 바로 실행해 가장 손이 많이 가는 반복 작업 하나를 자동으로 처리합니다.</p>
-            <ul class="scope-list">
-              <li>쓰시던 엑셀 파일을 회사 양식이나 거래처별 서식에 맞춘 PDF 문서로 바로 작성</li>
-              <li>별도 서버 없이 담당자 PC에서 단독 실행해 월 유지비 0원</li>
-              <li>사내 자료가 외부로 나가지 않아 보안 걱정 없이 바로 도입</li>
-            </ul>
-            <p class="scope-target"><strong>추천 대상</strong> 매달 반복되는 엑셀 정리나 문서 변환 한두 가지부터 가볍게 <span class="faq-nowrap">자동화하고 싶은 팀</span></p>
-          </article>
-
-          <article class="scope-col scope-col--featured is-active" id="scope-panel-system" data-scope-panel="system" role="tabpanel" aria-labelledby="scope-tab-system">
-            <span class="scope-badge scope-badge--featured">D사 사례 적용 방식</span>
-            <h3 class="scope-name">시스템 구축</h3>
-            <div class="scope-price-row">
-              <strong class="scope-price">500만 원~</strong>
-              <span class="scope-time">보통 4주 내외 소요</span>
-            </div>
-            <p class="scope-desc">D사 사례처럼 일정 확인부터 발행 전 확인, PDF 작성, 동시 발송, 보관과 재발행까지 전체 흐름을 한 화면으로 통합합니다.</p>
-            <ul class="scope-list">
-              <li>스케줄 화면으로 거래처별 마감 일정과 발행 현황 한눈에 관리</li>
-              <li>날짜 오류나 빈 자료가 있으면 PDF 생성을 자동으로 막아주는 발행 전 확인</li>
-              <li>각 거래처별 서식에 맞춘 PDF 작성과 스마트폰 보안 열람 화면 제공</li>
-              <li>버튼 하나로 이메일과 문자 동시 발송, 빠진 연락처 자동 제외와 발송 이력 기록</li>
-              <li>보고서 보관함 자동 저장 및 검색, 발행 당시 설정과 서식 그대로 재발행</li>
-              <li>여러 법인의 직인과 담당자 주소록을 한곳에서 통합 관리</li>
-            </ul>
-            <p class="scope-target"><strong>추천 대상</strong> 거래처와 담당자가 많아 마감 누락이나 오발송을 막고 전체 보고서 운영을 체계화해야 하는 기업</p>
-          </article>
-        </div>
-        <p class="scope-bridge-note">
-          두 방식의 중간 규모도 상담을 통해 유연하게 조율할 수 있습니다. 가벼운 프로그램에 이메일 발송 기능만 더하거나 시스템 기능 중 꼭 필요한 화면만 추려 제작하고 싶으시다면, 지금 쓰시는 엑셀이나 보고서 양식을 보여주시면 알맞은 범위와 견적을 안내해 드립니다.
-        </p>
-        <p class="scope-footnote">※ 비용은 연동할 자료와 서식 수에 따라 확정되며, 세금계산서 발행을 원하실 경우 부가세(10%)가 별도로 발생합니다. 문자 발송이나 웹 서버 같은 외부 운영비는 회사 계정에 직접 연결해 실비로만 발생합니다.</p>
-      </div>
-    </section>
-
-    <!-- 6. FAQ & Focused Bottom Conversion -->
-    <section class="section section--divider" id="faq">
-      <div class="container">
-        <div class="faq-layout">
-          <div class="faq-side">
-            <h2 class="section-title">자주 묻는 질문</h2>
-            <p class="faq-lead">문의 전 자주 확인하시는 진행 방식, 비용, 보안과 결제 기준을 모았습니다.</p>
-            <button type="button" class="faq-toggle-all" id="btnFaqToggleAll" aria-pressed="false">모두 펼치기</button>
+        <div class="case-pricing-bridge" id="faq">
+          <div class="case-pricing-bridge-copy">
+            <span class="case-context-tag">D사 사례 적용 · 시스템 구축(500만 원~)</span>
+            <h2 class="section-title">제작 방식과 비용 안내</h2>
+            <p>
+              D사 사례는 일정 관리부터 발행 전 확인, 서식 PDF 작성, 이메일·문자 동시 발송과 보관함까지 통합한 <strong>시스템 구축(<span class="faq-nowrap">500만 원~,</span> 4주 내외)</strong> 방식으로 제작했습니다. 단일 반복 작업을 해결하는 <strong>가벼운 프로그램(<span class="faq-nowrap">20만 원~,</span> 3일~1주)</strong>이나 꼭 필요한 기능만 골라 묶는 <strong>중간 규모 맞춤 조율</strong>도 가능합니다.
+            </p>
           </div>
-
-          <div class="faq-list">
-            <div class="faq-item" data-open="true">
-              <h3 class="faq-heading">
-                <button type="button" class="faq-q" aria-expanded="true" aria-controls="faq-a1" id="faq-q1">
-                  <span class="faq-num" aria-hidden="true">Q1</span>
-                  <span class="faq-q-text">기획서가 없어도 문의할 수 있나요? 우리 회사 양식이나 다른 업종에도 맞출 수 있나요?</span>
-                  <span class="faq-icon" aria-hidden="true"></span>
-                </button>
-              </h3>
-              <div class="faq-a" id="faq-a1" role="region" aria-labelledby="faq-q1">
-                <div class="faq-a-inner">
-                  <p>네, <strong>따로 기획서를 준비하지 않으셔도 됩니다.</strong> 지금 쓰시는 엑셀 파일이나 보고서 양식 화면을 캡처해 보내주시면(민감한 회사명이나 금액은 가리고 보내셔도 됩니다) 업무 흐름을 함께 정리해 알맞은 제작 방식을 안내해 드립니다.</p>
-                  <p>D사 사례는 운영 관리 업종이지만, 제조, 물류, 영업, 회계 등 매달 반복되는 정산이나 보고서 업무라면 <strong><span class="faq-nowrap">회사 양식에 맞춰</span> 동일하게 제작할 수 있습니다.</strong></p>
-                </div>
-              </div>
-            </div>
-
-            <div class="faq-item" data-open="false">
-              <h3 class="faq-heading">
-                <button type="button" class="faq-q" aria-expanded="false" aria-controls="faq-a2" id="faq-q2">
-                  <span class="faq-num" aria-hidden="true">Q2</span>
-                  <span class="faq-q-text">가벼운 프로그램<span class="faq-nowrap">(20만 원~)과</span> 시스템 구축<span class="faq-nowrap">(500만 원~)</span> 중 어떤 걸 골라야 하나요?</span>
-                  <span class="faq-icon" aria-hidden="true"></span>
-                </button>
-              </h3>
-              <div class="faq-a" id="faq-a2" role="region" aria-labelledby="faq-q2" hidden>
-                <div class="faq-a-inner">
-                  <p>담당자 한두 명이 쓰는 엑셀 정리나 회사 양식 PDF 변환처럼 반복 작업 하나만 빠르게 자동화하고 싶다면 <strong>가벼운 프로그램(<span class="faq-nowrap">20만 원~,</span> 보통 3일에서 1주)</strong>이 알맞습니다. 여러 거래처의 마감 일정 관리, 발행 전 오류 차단, 이메일과 문자 동시 발송, 보관함 검색까지 팀 전체 업무를 하나로 묶어야 한다면 <strong>시스템 구축(<span class="faq-nowrap">500만 원~,</span> 보통 4주 내외)</strong>을 권장합니다.</p>
-                  <p>두 방식의 중간 규모로 꼭 필요한 기능만 골라 맞추는 것도 가능하니, 먼저 현황을 알려주시면 과한 비용 없이 적합한 범위를 제안해 드립니다.</p>
-                </div>
-              </div>
-            </div>
-
-            <div class="faq-item" data-open="false">
-              <h3 class="faq-heading">
-                <button type="button" class="faq-q" aria-expanded="false" aria-controls="faq-a3" id="faq-q3">
-                  <span class="faq-num" aria-hidden="true">Q3</span>
-                  <span class="faq-q-text">납품 후 오류가 나거나 나중에 보고서 양식이 바뀌면 어떻게 하나요?</span>
-                  <span class="faq-icon" aria-hidden="true"></span>
-                </button>
-              </h3>
-              <div class="faq-a" id="faq-a3" role="region" aria-labelledby="faq-q3" hidden>
-                <div class="faq-a-inner">
-                  <p><strong>납품 후 6개월 동안</strong>은 계약 범위 안에서 생기는 버그나 오류를 무상으로 수정해 드립니다.</p>
-                  <p>운영 중에 새로운 기능을 추가하거나 보고서 양식을 바꾸고 싶으실 때는 변경이 필요한 부분만 따로 견적을 받아 부담 없이 추가 작업하실 수 있습니다.</p>
-                </div>
-              </div>
-            </div>
-
-            <div class="faq-item" data-open="false">
-              <h3 class="faq-heading">
-                <button type="button" class="faq-q" aria-expanded="false" aria-controls="faq-a4" id="faq-q4">
-                  <span class="faq-num" aria-hidden="true">Q4</span>
-                  <span class="faq-q-text">매달 따로 내는 구독료가 있나요? 납품된 프로그램과 소스코드는 어떻게 되나요?</span>
-                  <span class="faq-icon" aria-hidden="true"></span>
-                </button>
-              </h3>
-              <div class="faq-a" id="faq-a4" role="region" aria-labelledby="faq-q4" hidden>
-                <div class="faq-a-inner">
-                  <p>개발사에 매달 내시는 <strong>월 구독료는 없습니다.</strong> 담당자 PC에서 실행하는 프로그램은 월 유지비가 0원이며, 이메일이나 문자 발송, 웹 서버처럼 외부 서비스를 함께 쓰실 때만 회사 계정에 직접 연결해 실제 사용량만큼 실비가 청구됩니다.</p>
-                  <p>납품된 프로그램은 제한 없이 <strong>영구적으로 사용</strong>하실 수 있으며, 필요하시면 <strong>소스코드도 함께 제공</strong>합니다.</p>
-                </div>
-              </div>
-            </div>
-
-            <div class="faq-item" data-open="false">
-              <h3 class="faq-heading">
-                <button type="button" class="faq-q" aria-expanded="false" aria-controls="faq-a5" id="faq-q5">
-                  <span class="faq-num" aria-hidden="true">Q5</span>
-                  <span class="faq-q-text">회사 내부 자료가 밖으로 새지 않을까요? 사내 환경에 맞춰 설치할 수 있나요?</span>
-                  <span class="faq-icon" aria-hidden="true"></span>
-                </button>
-              </h3>
-              <div class="faq-a" id="faq-a5" role="region" aria-labelledby="faq-q5" hidden>
-                <div class="faq-a-inner">
-                  <p><strong>담당자 PC나 사내 서버에서만 실행</strong>하는 방식으로 만들면 회사 자료가 외부로 나가지 않고 내부에서만 안전하게 처리됩니다. 이메일이나 문자 발송, 스마트폰 열람 기능이 필요한 경우에도 자료를 제3자 공용 서버에 두지 않고 <strong>고객사 전용 계정이나 사내 서버에 직접 연결</strong>하도록 구성합니다.</p>
-                  <p>규모가 있는 작업은 계약서에 비밀유지 조항을 포함해 드리며, 상담 중 전달해 주신 샘플 파일은 계약이 진행되지 않으면 바로 파기합니다.</p>
-                </div>
-              </div>
-            </div>
-
-            <div class="faq-item" data-open="false">
-              <h3 class="faq-heading">
-                <button type="button" class="faq-q" aria-expanded="false" aria-controls="faq-a6" id="faq-q6">
-                  <span class="faq-num" aria-hidden="true">Q6</span>
-                  <span class="faq-q-text">결제는 어떤 방식으로 할 수 있나요? 세금계산서와 계약서 작성도 가능한가요?</span>
-                  <span class="faq-icon" aria-hidden="true"></span>
-                </button>
-              </h3>
-              <div class="faq-a" id="faq-a6" role="region" aria-labelledby="faq-q6" hidden>
-                <div class="faq-a-inner">
-                  <p><strong>숨고 안전 결제(숨고페이)와 계좌 이체</strong>를 모두 지원합니다. 작업은 착수금 결제 확인 후 시작하며, 규모가 있는 작업은 착수금과 검수 완료 잔금으로 나누어 분할 결제하실 수 있습니다.</p>
-                  <p>기본적으로 개인 프리랜서 기준으로 진행하지만, 법인 거래 등으로 세금계산서 발행이 필요하시면 <strong>소속 법인을 통해 발행</strong>해 드립니다(세금계산서 발행 시 <strong>부가세 10% 별도</strong>). 소액의 가벼운 프로그램은 숨고 견적 합의로 빠르게 진행하고, 시스템 구축처럼 규모가 있는 작업은 정식 견적서와 표준 계약서를 작성해 진행합니다.</p>
-                </div>
-              </div>
-            </div>
+          <div class="case-pricing-bridge-actions">
+            <a href="../../pricing/" class="btn btn-soft-blue">제작 비용·진행 절차·FAQ 자세히 보기 →</a>
+            <a href="../../pricing/#faq" class="quiet-link">자주 묻는 질문 보기</a>
           </div>
         </div>
 
         <div class="case-bottom-cta">
           <div>
             <strong>우리 회사 양식으로도 만들 수 있는지 바로 확인해 보세요</strong>
-            <p>지금 쓰시는 엑셀이나 보고서 화면 캡처만 보내주시면 가벼운 프로그램<span class="faq-nowrap">(20만 원~)부터</span> 시스템 구축<span class="faq-nowrap">(500만 원~)까지</span> 알맞은 범위와 견적을 안내해 드립니다. <span class="faq-nowrap">(상담 가능: 08:00~20:00)</span></p>
+            <p>지금 쓰시는 엑셀이나 보고서 화면 캡처만 보내주시면 가벼운 <span class="faq-nowrap">프로그램(20만 원~)부터</span> 시스템 <span class="faq-nowrap">구축(500만 원~)까지</span> 알맞은 범위와 견적을 안내해 드립니다. <span class="faq-nowrap">(상담 가능: 08:00~20:00)</span></p>
             <div class="print-contact-meta">
               <span>숨고 프로필: https://soomgo.com/profile/users/14540453</span>
               <span>라이브 데모: https://gox2maker.github.io/#demo/report-automation</span>
@@ -532,6 +356,6 @@
     </div>
   </footer>
 
-  <script src="../../showcase.js?v=20261217-10"></script>
+  <script src="../../showcase.js?v=20261224-3"></script>
 </body>
 </html>

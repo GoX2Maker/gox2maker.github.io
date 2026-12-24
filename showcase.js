@@ -29,10 +29,15 @@
   }
 
   const CONSULT_COPY_TEXT = {
-    home: "정기 보고서 자동화 사례와 데모를 보고 문의드립니다.\n자동화하고 싶은 업무(예: 월간 보고서 엑셀 정리와 PDF 발송): \n희망 방식(가벼운 프로그램 / 시스템 구축 / 상담 후 결정): ",
-    demo: "정기 보고서 자동화 사례와 데모를 보고 문의드립니다.\n자동화하고 싶은 업무(예: 월간 보고서 엑셀 정리와 PDF 발송): \n희망 방식(가벼운 프로그램 / 시스템 구축 / 상담 후 결정): ",
-    case: "정기 보고서 자동화 사례와 데모를 보고 문의드립니다.\n자동화하고 싶은 업무(예: 월간 보고서 엑셀 정리와 PDF 발송): \n희망 방식(가벼운 프로그램 / 시스템 구축 / 상담 후 결정): ",
-    hub: "정기 보고서 자동화 사례와 데모를 보고 문의드립니다.\n자동화하고 싶은 업무(예: 월간 보고서 엑셀 정리와 PDF 발송): \n희망 방식(가벼운 프로그램 / 시스템 구축 / 상담 후 결정): ",
+    home: "업무 자동화 쇼케이스를 보고 문의드립니다.\n희망 진행 번호(① 반복 작업 하나부터 우선 자동화 / ② 검산·승인 화면 맞춤 구성 / ③ 채팅으로 범위부터 같이 정리): \n간단한 업무 설명(선택): ",
+    "demo-report":
+      "정기 보고서 자동화 데모를 보고 문의드립니다.\n희망 진행 번호(① 반복 작업 하나부터 우선 자동화 / ② 검산·승인·보고서 화면 맞춤 구성 / ③ 채팅으로 범위부터 같이 정리): \n간단한 업무 설명(선택): ",
+    "demo-doc-ai":
+      "거래처 명세서 AI 자동 대조 데모를 보고 문의드립니다.\n희망 진행 번호(① 반복 작업 하나부터 우선 자동화 / ② 검산·승인 화면 맞춤 구성 / ③ 채팅으로 범위부터 같이 정리): \n간단한 업무 설명(선택): ",
+    case: "D사 정기 보고서 자동화 구축 사례를 보고 문의드립니다.\n희망 진행 번호(① 반복 작업 하나부터 우선 자동화 / ② 정기 보고서·발송 시스템 맞춤 구성 / ③ 채팅으로 범위부터 같이 정리): \n간단한 업무 설명(선택): ",
+    hub: "Gox2Maker 구축 사례 목록을 보고 문의드립니다.\n희망 진행 번호(① 반복 작업 하나부터 우선 자동화 / ② 검산·승인 화면 맞춤 구성 / ③ 채팅으로 범위부터 같이 정리): \n간단한 업무 설명(선택): ",
+    pricing:
+      "제작 비용과 진행 절차를 보고 문의드립니다.\n희망 진행 번호(① 반복 작업 하나부터 우선 자동화 / ② 검산·승인 화면 맞춤 구성 / ③ 채팅으로 범위부터 같이 정리): \n간단한 업무 설명(선택): ",
   };
 
   let popoverReturnBtn = null;
@@ -148,13 +153,22 @@
     btn.dataset.copyBound = "1";
     const defaultLabel = btn.textContent.trim();
     const isShort = btn.dataset.copyShort === "1";
-    const ctx = btn.dataset.copyConsult || (document.getElementById("view-demo-report") ? "demo" : "case");
+    let rawCtx = btn.dataset.copyConsult || "";
+    if (!rawCtx || rawCtx === "demo") {
+      if (btn.closest("#view-demo-doc-ai")) {
+        rawCtx = "demo-doc-ai";
+      } else if (document.getElementById("view-demo-report")) {
+        rawCtx = "demo-report";
+      } else {
+        rawCtx = "case";
+      }
+    }
     let timer = null;
 
     btn.addEventListener("click", async () => {
       const useCompactLabel =
         isShort || window.innerWidth <= 680 || (btn.offsetWidth > 0 && btn.offsetWidth < 220);
-      const copyText = CONSULT_COPY_TEXT[ctx] || CONSULT_COPY_TEXT.demo;
+      const copyText = CONSULT_COPY_TEXT[rawCtx] || CONSULT_COPY_TEXT["demo-report"];
       const ok = await copyToClipboard(copyText);
       if (timer) clearTimeout(timer);
       if (ok) {
@@ -721,21 +735,34 @@
      ========================================================= */
   const viewCatalog = document.getElementById("view-catalog");
   const viewDemoReport = document.getElementById("view-demo-report");
+  const viewDemoDocAi = document.getElementById("view-demo-doc-ai");
   if (!viewCatalog || !viewDemoReport) return;
 
   const catalogHeading = document.getElementById("catalogHeading");
   const demoHeading = document.getElementById("demoHeading");
+  const docAiHeading = document.getElementById("docAiHeading");
 
   function applyRoute(userTriggered = false) {
     const hash = window.location.hash || "#catalog";
-    const isReportDemo = hash === "#demo/report-automation";
+    const isReportDemo = hash === "#demo/report-automation" || hash === "#demo-report";
+    const isDocAiDemo = Boolean(
+      viewDemoDocAi && (hash === "#demo-doc-ai" || hash === "#demo/doc-automation")
+    );
+    const isCatalog = !isReportDemo && !isDocAiDemo;
 
     document.body.classList.toggle("is-demo-route", isReportDemo);
-    viewCatalog.hidden = isReportDemo;
+    document.body.classList.toggle("is-doc-ai-route", isDocAiDemo);
+    viewCatalog.hidden = !isCatalog;
     viewDemoReport.hidden = !isReportDemo;
+    if (viewDemoDocAi) {
+      viewDemoDocAi.hidden = !isDocAiDemo;
+    }
+
     document.title = isReportDemo
       ? "정기 보고서 자동화 | Gox2Maker"
-      : "Gox2Maker | 업무 자동화 및 맞춤 프로그램 쇼케이스";
+      : isDocAiDemo
+        ? "거래처 명세서 AI 자동 대조 | Gox2Maker"
+        : "Gox2Maker | 엑셀·PDF 업무 자동화 및 맞춤 프로그램 쇼케이스";
 
     updateMobileStickyCtaVisibility();
 
@@ -743,17 +770,40 @@
       closeTour(false, false);
     }
 
+    if (!isDocAiDemo) {
+      cancelDocAiAnimations();
+      closeDocStageModal(false);
+      closeDocTour(false, false);
+    }
+
     if (userTriggered) {
       const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "instant";
       window.scrollTo({ top: 0, behavior });
-      const targetHeading = isReportDemo ? demoHeading : catalogHeading;
+      const targetHeading = isReportDemo
+        ? demoHeading
+        : isDocAiDemo
+          ? docAiHeading
+          : catalogHeading;
       if (targetHeading) targetHeading.focus({ preventScroll: true });
+    }
+
+    if (isDocAiDemo && !isDocTourDone()) {
+      requestAnimationFrame(() => {
+        if (!viewDemoDocAi.hidden && docTourIndex === -1) {
+          startDocTour();
+        }
+      });
     }
   }
 
   document.querySelectorAll("[data-open-demo]").forEach((el) => {
     const open = () => {
-      window.location.hash = `#demo/${el.dataset.openDemo}`;
+      const key = el.dataset.openDemo;
+      if (key === "doc-ai" || key === "doc-automation") {
+        window.location.hash = "#demo-doc-ai";
+      } else {
+        window.location.hash = `#demo/${key}`;
+      }
     };
     el.addEventListener("click", open);
     if (el.getAttribute("role") === "button") {
@@ -2305,9 +2355,8 @@
         postSendTitle.textContent = allDone
           ? "모든 미발행 보고서 체험을 완료했습니다"
           : "이 흐름 중 필요한 기능만 골라 구축할 수 있습니다";
-        postSendDesc.textContent = allDone
-          ? "따로 기획서를 준비하지 않으셔도 지금 쓰시는 엑셀이나 보고서 양식 캡처만 보내주시면 가벼운 프로그램(20만 원~)과 시스템 구축(500만 원~) 중 알맞은 제작 방식과 견적을 안내해 드립니다. 문의 문구를 복사해 숨고 채팅창에 편하게 남겨 주세요."
-          : "따로 기획서를 준비하지 않으셔도 지금 쓰시는 엑셀이나 보고서 양식 캡처만 보내주시면 견적을 안내해 드립니다. 가벼운 프로그램(20만 원~)과 시스템 구축(500만 원~) 중 우리 회사에 맞는 제작 방식을 함께 안내해 드립니다.";
+        postSendDesc.textContent =
+          "자료부터 정리하지 않으셔도 괜찮습니다. 숨고 채팅에 아래 번호만 편하게 남겨주시면 맞춰 안내해 드립니다.";
       }
     }
   }
@@ -2716,7 +2765,1790 @@
   window.addEventListener("resize", positionTourStep);
   window.addEventListener("scroll", positionTourStep, { passive: true });
 
-  // Initialize
+  // Initialize Demo 1
   selectSite("alpha", { initialStep: 1 });
+
+  /* =========================================================
+     5. DEMO 2: CONVERSATIONAL VENDOR STATEMENT AI RECONCILIATION (#view-demo-doc-ai)
+     ========================================================= */
+  var docTourIndex = -1;
+  var cancelDocAiAnimations = () => {};
+  var closeDocStageModal = () => {};
+  var closeDocTour = () => {};
+  var isDocTourDone = () => true;
+  var startDocTour = () => {};
+
+  if (viewDemoDocAi) {
+    function formatShortTime() {
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+
+    function formatSlackClock(dateObj) {
+      const d = dateObj || new Date();
+      const h24 = d.getHours();
+      const ampm = h24 < 12 ? "오전" : "오후";
+      const h12 = h24 % 12 || 12;
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${ampm} ${pad(h12)}:${pad(d.getMinutes())}`;
+    }
+
+    function isDocReducedMotion() {
+      return Boolean(
+        window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      );
+    }
+
+    function createInitialVendors() {
+      return [
+        {
+          id: "v-a",
+          vendor: "A상사",
+          shortIssue: "단가 초과 +25만 원",
+          issueType: "danger",
+          send: true,
+          recipient: "A상사 영업관리 담당자 (사내 등록 수신처)",
+          sourceLabel: "A상사_12월3주_거래명세서.pdf · 1행",
+          sourceValue: "A볼트 10mm · 100개 × 14,500원 = 1,450,000원",
+          stdLabel: "사내 계약 단가표 · 표준코드 볼트-A10",
+          stdValue: "계약 단가 100개 × 12,000원 = 1,200,000원 (+25만 원 초과)",
+          subject: "[정정 확인 요청] A상사 12월 3주 거래명세서 단가 확인 안내 (A볼트 10mm)",
+          body: "안녕하세요, 구매관리팀입니다.\n\n보내주신 12월 3주 거래명세서(A볼트 10mm, 100개) 단가를 사내 계약 단가표와 대조한 결과 차액이 확인되어 정정 요청드립니다.\n\n- 청구 내역: 100개 × 14,500원 = 1,450,000원\n- 계약 단가: 100개 × 12,000원 = 1,200,000원 (단가 초과 +250,000원)\n\n확인 후 수정 명세서 회신 부탁드립니다. 감사합니다.",
+        },
+        {
+          id: "v-b",
+          vendor: "B유통",
+          shortIssue: "중복 청구 68만 원",
+          issueType: "danger",
+          send: true,
+          recipient: "B유통 정산팀 담당자 (사내 등록 수신처)",
+          sourceLabel: "B유통_발주내역_첨부.xlsx · 거래번호 INV-2026-1184",
+          sourceValue: "절연테이프 K-20 · 100개 × 6,800원 = 680,000원",
+          stdLabel: "사내 매입 원장 대조 · 표준코드 테이프-K20",
+          stdValue: "12월 14일 동일 거래번호(INV-2026-1184) 기청구 내역 확인됨",
+          subject: "[정정 확인 요청] B유통 청구 내역 거래번호 중복 확인 안내 (INV-2026-1184)",
+          body: "안녕하세요, 구매관리팀입니다.\n\n보내주신 발주·청구 내역 중 거래번호 INV-2026-1184(절연테이프 K-20, 100개 × 6,800원 = 680,000원) 건이 지난 12월 14일 청구분과 중복된 것으로 확인되었습니다.\n\n- 중복 내역: INV-2026-1184 · 680,000원\n\n원장 확인 후 해당 건 제외 재발행 부탁드립니다. 감사합니다.",
+        },
+        {
+          id: "v-c",
+          vendor: "C자재",
+          shortIssue: "수량 누락 18만 원",
+          issueType: "warn",
+          send: false,
+          recipient: "C자재 출고담당자 (사내 등록 수신처)",
+          sourceLabel: "C자재_납품청구서.xlsx · 1행",
+          sourceValue: "안전장갑 M · 수량 공란 (단가 6,000원 기재)",
+          stdLabel: "사내 발주서 대조 · 표준코드 안전장갑-M",
+          stdValue: "발주 기준 30개 × 6,000원 = 예상 180,000원 (입고 확인 필요)",
+          subject: "[보완 확인 요청] C자재 납품청구서 수량 기재 누락 확인 안내 (안전장갑 M)",
+          body: "안녕하세요, 구매관리팀입니다.\n\n보내주신 납품청구서 중 ‘안전장갑 M’ 항목에 단가(6,000원)만 기재되어 있고 수량 칸이 비어 있어 확인 요청드립니다.\n\n- 사내 발주 기준: 30개 × 6,000원 (예상 180,000원)\n\n실제 출고 수량 확인 후 보완 회신 부탁드립니다. 감사합니다.",
+        },
+      ];
+    }
+
+    const STATEMENT_ROWS = [
+      {
+        vendor: "A상사",
+        item: "A볼트 10mm",
+        itemSub: "볼트-A10",
+        qtyText: "100",
+        unitText: "14,500원",
+        amountText: "1,450,000원",
+        stdText: "계약 12,000원 (1,200,000원)",
+        issueId: "v-a",
+        badgeText: "단가 초과 +25만 원",
+        badgeType: "danger",
+      },
+      {
+        vendor: "A상사",
+        item: "스텐 와셔 M10",
+        itemSub: "STD-B204",
+        qtyText: "200",
+        unitText: "2,200원",
+        amountText: "440,000원",
+        stdText: "계약 2,200원",
+        issueId: "",
+        badgeText: "일치",
+        badgeType: "ok",
+      },
+      {
+        vendor: "A상사",
+        item: "육각 너트 M10",
+        itemSub: "STD-N110",
+        qtyText: "300",
+        unitText: "1,700원",
+        amountText: "510,000원",
+        stdText: "계약 1,700원",
+        issueId: "",
+        badgeText: "일치",
+        badgeType: "ok",
+      },
+      {
+        vendor: "A상사",
+        item: "스프링 와셔 M10",
+        itemSub: "STD-S115",
+        qtyText: "200",
+        unitText: "1,500원",
+        amountText: "300,000원",
+        stdText: "계약 1,500원",
+        issueId: "",
+        badgeText: "일치",
+        badgeType: "ok",
+      },
+      {
+        vendor: "B유통",
+        item: "절연테이프 K-20",
+        itemSub: "INV-2026-1184",
+        qtyText: "100",
+        unitText: "6,800원",
+        amountText: "680,000원",
+        stdText: "12/14 기청구 중복",
+        issueId: "v-b",
+        badgeText: "중복 청구 68만 원",
+        badgeType: "danger",
+      },
+      {
+        vendor: "B유통",
+        item: "케이블 타이 중형",
+        itemSub: "STD-C310",
+        qtyText: "50",
+        unitText: "7,500원",
+        amountText: "375,000원",
+        stdText: "계약 7,500원",
+        issueId: "",
+        badgeText: "일치",
+        badgeType: "ok",
+      },
+      {
+        vendor: "B유통",
+        item: "수축 튜브 12mm",
+        itemSub: "STD-T205",
+        qtyText: "80",
+        unitText: "4,500원",
+        amountText: "360,000원",
+        stdText: "계약 4,500원",
+        issueId: "",
+        badgeText: "일치",
+        badgeType: "ok",
+      },
+      {
+        vendor: "C자재",
+        item: "안전장갑 M",
+        itemSub: "안전장갑-M",
+        qtyText: "공란",
+        unitText: "6,000원",
+        amountText: "미기재",
+        stdText: "발주 30개 (예상 180,000원)",
+        issueId: "v-c",
+        badgeText: "수량 누락 18만 원",
+        badgeType: "warn",
+      },
+      {
+        vendor: "C자재",
+        item: "방진 마스크 1급",
+        itemSub: "STD-S108",
+        qtyText: "100",
+        unitText: "2,900원",
+        amountText: "290,000원",
+        stdText: "계약 2,900원",
+        issueId: "",
+        badgeText: "일치",
+        badgeType: "ok",
+      },
+      {
+        vendor: "C자재",
+        item: "보호 보안경 투명",
+        itemSub: "STD-G220",
+        qtyText: "60",
+        unitText: "4,000원",
+        amountText: "240,000원",
+        stdText: "계약 4,000원",
+        issueId: "",
+        badgeText: "일치",
+        badgeType: "ok",
+      },
+    ];
+
+    const ERP_ROWS = [
+      { date: "2026-12-22", vendor: "A상사", code: "STD-B204", item: "스텐 와셔 M10", qty: 200, unitPrice: 2200 },
+      { date: "2026-12-22", vendor: "A상사", code: "STD-N110", item: "육각 너트 M10", qty: 300, unitPrice: 1700 },
+      { date: "2026-12-22", vendor: "A상사", code: "STD-S115", item: "스프링 와셔 M10", qty: 200, unitPrice: 1500 },
+      { date: "2026-12-22", vendor: "B유통", code: "STD-C310", item: "케이블 타이 중형", qty: 50, unitPrice: 7500 },
+      { date: "2026-12-22", vendor: "B유통", code: "STD-T205", item: "수축 튜브 12mm", qty: 80, unitPrice: 4500 },
+      { date: "2026-12-22", vendor: "C자재", code: "STD-S108", item: "방진 마스크 1급", qty: 100, unitPrice: 2900 },
+      { date: "2026-12-22", vendor: "C자재", code: "STD-G220", item: "보호 보안경 투명", qty: 60, unitPrice: 4000 },
+    ];
+
+    const docState = {
+      step1Done: false,
+      step2Done: false,
+      ruleMode: "none", // "none" | "applied" | "reverted"
+      activeTab: "sheet", // "sheet" | "mail" | "erp"
+      selectedVendorId: "v-a",
+      executedTime: "",
+      busy: false,
+      animStep: 0, // 0 | 1 | 2 | 3
+      animSubStage: 0, // 0 | 1 | 2 | 3 (for Click 1 checklist)
+      animProgress: 0, // 0..100
+      scannedRowCount: 0, // 0..10 during Click 1 row scan
+      scanningRowIndex: -1, // -1 or 0..9 during Click 1 row scan
+      justRevealedErp: false,
+      justRevealedRule: false,
+      timeInit: formatSlackClock(),
+      timeStep1User: "",
+      timeStep1Ai: "",
+      timeStep2User: "",
+      timeStep2Ai: "",
+      timeStep3User: "",
+      timeStep3Ai: "",
+      enteredMsgKeys: new Set(["init"]),
+      vendors: createInitialVendors(),
+    };
+
+    let docAnimTimers = [];
+
+    function scheduleDocTimer(fn, delayMs) {
+      const timerId = window.setTimeout(() => {
+        docAnimTimers = docAnimTimers.filter((id) => id !== timerId);
+        fn();
+      }, delayMs);
+      docAnimTimers.push(timerId);
+      return timerId;
+    }
+
+    function clearDocAnimTimers() {
+      while (docAnimTimers.length > 0) {
+        window.clearTimeout(docAnimTimers.pop());
+      }
+      docState.busy = false;
+      docState.animStep = 0;
+      docState.animSubStage = 0;
+      docState.animProgress = 0;
+      docState.scannedRowCount = 0;
+      docState.scanningRowIndex = -1;
+      docState.justRevealedErp = false;
+      docState.justRevealedRule = false;
+    }
+
+    cancelDocAiAnimations = function abortDocAnimationsOnLeave() {
+      const wasBusy = docState.busy || docAnimTimers.length > 0;
+      clearDocAnimTimers();
+      if (wasBusy) {
+        syncDocWorkspace();
+      }
+    };
+
+    // DOM Elements
+    const docChatStatusPill = document.getElementById("docChatStatusPill");
+    const docChatFeed = document.getElementById("docChatFeed");
+    const btnDocChatAction = document.getElementById("btnDocChatAction");
+    const btnDocChatResetSub = document.getElementById("btnDocChatResetSub");
+
+    const docStagePane = document.getElementById("docStagePane");
+    const docStageTabs = viewDemoDocAi.querySelectorAll("[data-doc-stage-tab]");
+    const docStageMeta = document.getElementById("docStageMeta");
+    const docStageBody = document.getElementById("docStageBody");
+
+    const docStageModal = document.getElementById("docStageModal");
+    const docStageModalBackdrop = document.getElementById("docStageModalBackdrop");
+    const btnCloseDocStageModal = document.getElementById("btnCloseDocStageModal");
+    const docModalTabs = viewDemoDocAi.querySelectorAll("[data-doc-modal-tab]");
+    const docStageModalBody = document.getElementById("docStageModalBody");
+    let docModalReturnEl = null;
+    let docModalReturnSelector = "";
+    let docModalReturnIndex = -1;
+    let docLastInputKeyboard = false;
+
+    window.addEventListener(
+      "keydown",
+      (e) => {
+        if (
+          e.key === "Tab" ||
+          e.key === "Escape" ||
+          e.key === "Enter" ||
+          e.key === " " ||
+          e.key.startsWith("Arrow")
+        ) {
+          docLastInputKeyboard = true;
+        }
+      },
+      true
+    );
+    const markDocPointerInput = () => {
+      docLastInputKeyboard = false;
+    };
+    window.addEventListener("pointerdown", markDocPointerInput, true);
+    window.addEventListener("mousedown", markDocPointerInput, true);
+    window.addEventListener("touchstart", markDocPointerInput, true);
+    if (docStageModalBackdrop) {
+      docStageModalBackdrop.tabIndex = -1;
+    }
+
+    // Demo 2 Tour Elements
+    const docTourLayer = document.getElementById("docTourLayer");
+    const docTourClickShield = document.getElementById("docTourClickShield");
+    const docTourSpotlight = document.getElementById("docTourSpotlight");
+    const docTourCard = document.getElementById("docTourCard");
+    const docTourProgress = document.getElementById("docTourProgress");
+    const docTourTitle = document.getElementById("docTourTitle");
+    const docTourDesc = document.getElementById("docTourDesc");
+    const docTourDots = document.getElementById("docTourDots");
+    const btnDocTourSkip = document.getElementById("btnDocTourSkip");
+    const btnDocTourNext = document.getElementById("btnDocTourNext");
+    const replayDocTourBtns = viewDemoDocAi.querySelectorAll("[data-replay-doc-tour]");
+    const DOC_TOUR_SESSION_KEY = "gox2_doc_ai_tour_done_v1";
+    let docTourPrevFocusEl = null;
+    if (docTourClickShield) {
+      docTourClickShield.tabIndex = -1;
+    }
+    if (docTourCard) {
+      docTourCard.tabIndex = -1;
+    }
+
+    function getCounts() {
+      const sendCount = docState.vendors.filter((v) => v.send).length;
+      const holdCount = docState.vendors.length - sendCount;
+      return { sendCount, holdCount };
+    }
+
+    function resetDocAiState() {
+      clearDocAnimTimers();
+      docState.step1Done = false;
+      docState.step2Done = false;
+      docState.ruleMode = "none";
+      docState.activeTab = "sheet";
+      docState.selectedVendorId = "v-a";
+      docState.executedTime = "";
+      docState.timeInit = formatSlackClock();
+      docState.timeStep1User = "";
+      docState.timeStep1Ai = "";
+      docState.timeStep2User = "";
+      docState.timeStep2Ai = "";
+      docState.timeStep3User = "";
+      docState.timeStep3Ai = "";
+      docState.enteredMsgKeys = new Set(["init"]);
+      docState.vendors = createInitialVendors();
+      syncDocWorkspace();
+    }
+
+    function getSheetSubText() {
+      if (docState.step1Done) {
+        return "<strong>규칙 코드 대조 완료:</strong> <span>오류 3건(빨강·주황) 분리 · 정상 7건(초록) 통과</span>";
+      }
+      if (docState.animStep === 1) {
+        return `<strong>사내 단가표·규칙 코드 실시간 검산 중:</strong> <span>순차 대조 (${docState.scannedRowCount}/${STATEMENT_ROWS.length}건)</span>`;
+      }
+      return "<strong>받은 거래처 명세서 3건 통합 표:</strong> <span>A상사(4건) · B유통(3건) · C자재(3건)</span>";
+    }
+
+    function getStatementRowVisual(row, idx) {
+      const isError = Boolean(row.issueId);
+      const isScanning = docState.animStep === 1 && idx === docState.scanningRowIndex;
+      const isSettled =
+        docState.step1Done || (docState.animStep === 1 && idx < docState.scannedRowCount);
+
+      const rowClassParts = [];
+      if (isScanning) {
+        rowClassParts.push("is-row-scanning");
+      } else if (isSettled && isError) {
+        rowClassParts.push(row.badgeType === "warn" ? "is-row-warn" : "is-row-danger");
+        if (docState.step1Done) {
+          rowClassParts.push("is-row-clickable");
+        }
+      }
+
+      let badgeHtml;
+      if (isScanning) {
+        badgeHtml = '<span class="doc-status-badge doc-status-badge--scan">검산 중...</span>';
+      } else if (isSettled) {
+        badgeHtml = `<span class="doc-status-badge doc-status-badge--${row.badgeType}">${escapeHtml(row.badgeText)}</span>`;
+      } else {
+        badgeHtml = '<span class="doc-status-badge doc-status-badge--wait">대기</span>';
+      }
+
+      return { isError, isSettled, rowClass: rowClassParts.join(" "), badgeHtml };
+    }
+
+    function buildStageHtml(tabKey) {
+      const ruleBannerClass = docState.justRevealedRule
+        ? "doc-rule-live-banner is-entering"
+        : "doc-rule-live-banner";
+      const ruleBannerHtml =
+        docState.step2Done && docState.ruleMode === "applied"
+          ? `
+          <div class="${ruleBannerClass}" role="status">
+            <span class="doc-rule-live-dot" aria-hidden="true"></span>
+            <span><strong>규칙 v1.1 적용 중:</strong> 50만 원 미만 지연 건은 메일 초안 제외 · 표에만 유지 (예: E부품 32만 원)</span>
+          </div>
+        `
+          : "";
+
+      if (tabKey === "sheet") {
+        const subText = getSheetSubText();
+
+        const rowsHtml = STATEMENT_ROWS.map((row, idx) => {
+          const { isError, rowClass, badgeHtml } = getStatementRowVisual(row, idx);
+          const rowAttr =
+            docState.step1Done && isError
+              ? ` data-jump-vendor="${escapeHtml(row.issueId)}" title="누르면 해당 거래처 정정 메일 초안을 확인합니다"`
+              : "";
+
+          return `
+            <tr data-stmt-row="${idx}" class="${rowClass}"${rowAttr}>
+              <td class="doc-vendor-cell">${escapeHtml(row.vendor)}</td>
+              <td><strong>${escapeHtml(row.item)}</strong><span class="doc-item-sub">${escapeHtml(row.itemSub)}</span></td>
+              <td class="is-num">${escapeHtml(row.qtyText)}</td>
+              <td class="is-num">${escapeHtml(row.unitText)}</td>
+              <td class="is-num is-num-gap">${escapeHtml(row.amountText)}</td>
+              <td class="doc-std-note">${escapeHtml(row.stdText)}</td>
+              <td data-stmt-badge>${badgeHtml}</td>
+            </tr>
+          `;
+        }).join("");
+
+        return `
+          ${ruleBannerHtml}
+          <div class="doc-stage-subbar">
+            <span class="doc-stage-subbar-main" data-sheet-submain>${subText}</span>
+            <span class="doc-stage-subbar-meta">전자 발행 PDF 1건 · 첨부 엑셀 2건</span>
+          </div>
+          <p class="doc-mobile-table-hint">↔ 좌우로 밀어 단가·사내 기준·검산 상태를 모두 확인하세요</p>
+          <div class="doc-table-scroll-wrap">
+            <div class="doc-table-scroll">
+              <table class="doc-work-table" aria-label="거래처 명세서 10건 대조 표">
+                <thead>
+                  <tr>
+                    <th scope="col">거래처</th>
+                    <th scope="col">품목명 (표준 매핑)</th>
+                    <th scope="col" class="is-num">수량</th>
+                    <th scope="col" class="is-num">청구 단가</th>
+                    <th scope="col" class="is-num is-num-gap">청구 금액</th>
+                    <th scope="col">사내 단가표·원장 기준</th>
+                    <th scope="col">상태</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      if (tabKey === "mail") {
+        if (!docState.step1Done) {
+          return `
+            <div class="doc-stage-empty-guide">
+              <strong>대조 전 대기 중입니다</strong>
+              <p>AI 업무 비서 대화창에서 1번 대조 버튼을 누르면 오류 거래처 3곳의 정정 요청 메일 초안이 원본 근거와 함께 자동 작성됩니다.</p>
+            </div>
+          `;
+        }
+
+        const activeVendor =
+          docState.vendors.find((v) => v.id === docState.selectedVendorId) || docState.vendors[0];
+
+        const vendorTabsHtml = docState.vendors
+          .map((v) => {
+            const statusWord = !v.send
+              ? "보류"
+              : docState.step2Done
+                ? "발송됨"
+                : "발송";
+            return `
+              <button
+                type="button"
+                class="doc-mail-vendor-tab"
+                data-select-mail-vendor="${escapeHtml(v.id)}"
+                aria-pressed="${String(v.id === activeVendor.id)}"
+              >
+                ${escapeHtml(v.vendor)} (${statusWord})
+              </button>
+            `;
+          })
+          .join("");
+
+        let statePillClass = "doc-ai-pill doc-ai-pill--blue";
+        let statePillText = "승인 시 발송 예정";
+        if (!activeVendor.send) {
+          statePillClass = "doc-ai-pill doc-ai-pill--warn";
+          statePillText = "발송 보류 · 미발송 보관";
+        } else if (docState.step2Done) {
+          statePillClass = "doc-ai-pill doc-ai-pill--ok";
+          statePillText = "정정 메일 발송 완료";
+        }
+
+        return `
+          ${ruleBannerHtml}
+          <div class="doc-mail-vendor-tabs" role="group" aria-label="거래처별 정정 메일 초안 선택">
+            ${vendorTabsHtml}
+          </div>
+          <div class="doc-mail-card${activeVendor.send ? "" : " is-held"}">
+            <div class="doc-mail-top">
+              <span>수신: ${escapeHtml(activeVendor.recipient)}</span>
+              <span class="${statePillClass}">${statePillText}</span>
+            </div>
+            <div class="doc-mail-evidence-grid">
+              <div class="doc-mail-evidence-box">
+                <span class="doc-mail-evidence-label">${escapeHtml(activeVendor.sourceLabel)}</span>
+                <span class="doc-mail-evidence-val">${escapeHtml(activeVendor.sourceValue)}</span>
+              </div>
+              <div class="doc-mail-evidence-box doc-mail-evidence-box--std">
+                <span class="doc-mail-evidence-label">${escapeHtml(activeVendor.stdLabel)}</span>
+                <span class="doc-mail-evidence-val">${escapeHtml(activeVendor.stdValue)}</span>
+              </div>
+            </div>
+            <div class="doc-mail-subject">${escapeHtml(activeVendor.subject)}</div>
+            <div class="doc-mail-body">${escapeHtml(activeVendor.body)}</div>
+          </div>
+        `;
+      }
+
+      // tabKey === "erp"
+      if (!docState.step1Done) {
+        return `
+          <div class="doc-stage-empty-guide">
+            <strong>회계 엑셀 변환 대기 중입니다</strong>
+            <p>AI 업무 비서 대화창에서 명세서 대조와 승인을 진행하면 정상 통과한 7건만 회계/ERP 업로드 양식으로 자동 합산·정리됩니다.</p>
+          </div>
+        `;
+      }
+
+      const totalCount = ERP_ROWS.length;
+      const totalQty = ERP_ROWS.reduce((acc, r) => acc + r.qty, 0);
+      const totalSupply = ERP_ROWS.reduce((acc, r) => acc + r.qty * r.unitPrice, 0);
+      const rowStatusLabel = docState.step2Done ? "단가 일치 확정" : "단가 일치 (변환 대기)";
+      const shouldStaggerErp = Boolean(docState.justRevealedErp);
+
+      const erpRowsHtml = ERP_ROWS.map((row, idx) => {
+        const supply = row.qty * row.unitPrice;
+        const rowAnimAttr = shouldStaggerErp
+          ? ` class="doc-erp-row-reveal" style="--erp-idx: ${idx};"`
+          : "";
+        return `
+          <tr${rowAnimAttr}>
+            <td>${escapeHtml(row.date)}</td>
+            <td class="doc-vendor-cell">${escapeHtml(row.vendor)}</td>
+            <td>${escapeHtml(row.code)}</td>
+            <td><strong>${escapeHtml(row.item)}</strong></td>
+            <td class="is-num">${row.qty.toLocaleString("ko-KR")}</td>
+            <td class="is-num is-num-gap">${supply.toLocaleString("ko-KR")}원</td>
+            <td><span class="doc-status-badge doc-status-badge--ok">${rowStatusLabel}</span></td>
+          </tr>
+        `;
+      }).join("");
+
+      const tfootAnimAttr = shouldStaggerErp
+        ? ` class="doc-erp-row-reveal" style="--erp-idx: ${ERP_ROWS.length};"`
+        : "";
+
+      return `
+        ${ruleBannerHtml}
+        <div class="doc-stage-subbar">
+          <strong>정상 확정 7건 (A상사 3건 · B유통 2건 · C자재 2건)</strong>
+          <span class="doc-erp-format-badge">이카운트·더존 등 주요 회계/ERP 업로드 양식 변환 완료</span>
+        </div>
+        <p class="doc-mobile-table-hint">↔ 좌우로 밀어 표준코드·수량·공급가액 전체 열을 확인하세요</p>
+        <div class="doc-table-scroll-wrap">
+          <div class="doc-table-scroll">
+            <table class="doc-work-table" aria-label="회계 및 ERP 업로드용 엑셀 변환 7건 표">
+              <thead>
+                <tr>
+                  <th scope="col">일자</th>
+                  <th scope="col">거래처</th>
+                  <th scope="col">표준코드</th>
+                  <th scope="col">표준품목명</th>
+                  <th scope="col" class="is-num">수량</th>
+                  <th scope="col" class="is-num is-num-gap">공급가액</th>
+                  <th scope="col">검산 상태</th>
+                </tr>
+              </thead>
+              <tbody>${erpRowsHtml}</tbody>
+              <tfoot>
+                <tr${tfootAnimAttr}>
+                  <th scope="row" colspan="4">합계 (총 ${totalCount}건)</th>
+                  <td class="is-num">${totalQty.toLocaleString("ko-KR")}</td>
+                  <td class="is-num is-num-gap">${totalSupply.toLocaleString("ko-KR")}원</td>
+                  <td>코드 자동 합산</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function syncTableScrollFades(rootEl) {
+      if (!rootEl) return;
+      rootEl.querySelectorAll(".doc-table-scroll").forEach((scrollEl) => {
+        const wrapEl = scrollEl.closest(".doc-table-scroll-wrap");
+        if (!wrapEl) return;
+        const update = () => {
+          const hasRight =
+            scrollEl.scrollWidth > scrollEl.clientWidth + 2 &&
+            scrollEl.scrollLeft + scrollEl.clientWidth < scrollEl.scrollWidth - 4;
+          wrapEl.classList.toggle("has-right-overflow", hasRight);
+        };
+        if (!scrollEl.dataset.fadeBound) {
+          scrollEl.dataset.fadeBound = "1";
+          scrollEl.addEventListener("scroll", update, { passive: true });
+        }
+        update();
+        requestAnimationFrame(update);
+      });
+    }
+
+    function bindStageContainerEvents(containerEl) {
+      if (!containerEl) return;
+
+      containerEl.querySelectorAll("[data-select-mail-vendor]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          docState.selectedVendorId = btn.dataset.selectMailVendor;
+          renderStagePanels();
+          renderChatPane();
+        });
+      });
+
+      containerEl.querySelectorAll("[data-jump-vendor]").forEach((tr) => {
+        tr.addEventListener("click", () => {
+          const vId = tr.dataset.jumpVendor;
+          if (!vId) return;
+          docState.selectedVendorId = vId;
+          docState.activeTab = "mail";
+          renderStagePanels();
+          renderChatPane();
+        });
+      });
+
+      syncTableScrollFades(containerEl);
+    }
+
+    function renderStagePanels() {
+      const { sendCount, holdCount } = getCounts();
+      const erpTabLabel = docState.step1Done ? "회계 엑셀 (7건)" : "회계 엑셀";
+
+      docStageTabs.forEach((tab) => {
+        const active = tab.dataset.docStageTab === docState.activeTab;
+        tab.setAttribute("aria-selected", String(active));
+        if (tab.dataset.docStageTab === "erp") {
+          tab.textContent = erpTabLabel;
+        }
+        if (active && docStageBody) {
+          docStageBody.setAttribute("aria-labelledby", tab.id);
+        }
+      });
+
+      docModalTabs.forEach((tab) => {
+        const active = tab.dataset.docModalTab === docState.activeTab;
+        tab.setAttribute("aria-selected", String(active));
+        if (tab.dataset.docModalTab === "erp") {
+          tab.textContent = erpTabLabel;
+        }
+      });
+
+      if (docStageMeta) {
+        if (docState.activeTab === "sheet") {
+          docStageMeta.textContent = docState.step1Done
+            ? "오류 3건 · 정상 7건"
+            : docState.animStep === 1
+              ? `검산 진행 중 (${docState.scannedRowCount}/${STATEMENT_ROWS.length}건)`
+              : "거래처 3곳 · 총 10건";
+        } else if (docState.activeTab === "mail") {
+          docStageMeta.textContent = docState.step1Done
+            ? `발송 ${sendCount}곳 · 보류 ${holdCount}곳`
+            : "대조 후 자동 생성";
+        } else {
+          docStageMeta.textContent = docState.step1Done
+            ? "정상 7건 · 2,515,000원"
+            : "대조 후 자동 집계";
+        }
+      }
+
+      const html = buildStageHtml(docState.activeTab);
+      docState.justRevealedErp = false;
+      docState.justRevealedRule = false;
+      if (docStageBody) {
+        docStageBody.innerHTML = html;
+        bindStageContainerEvents(docStageBody);
+      }
+      if (docStageModal && !docStageModal.hidden && docStageModalBody) {
+        docStageModalBody.innerHTML = html;
+        bindStageContainerEvents(docStageModalBody);
+      }
+    }
+
+    function updateWorkingProgressInPlace() {
+      if (!docChatFeed) return;
+      const ratio = Math.max(0, Math.min(1, docState.animProgress / 100));
+      docChatFeed.querySelectorAll(".doc-work-progress-fill").forEach((bar) => {
+        bar.style.transform = `scaleX(${ratio.toFixed(3)})`;
+      });
+    }
+
+    function updateSheetScanInPlace() {
+      if (docState.activeTab !== "sheet") return;
+      if (docStageMeta) {
+        docStageMeta.textContent = `검산 진행 중 (${docState.scannedRowCount}/${STATEMENT_ROWS.length}건)`;
+      }
+      const subText = getSheetSubText();
+      [docStageBody, docStageModal && !docStageModal.hidden ? docStageModalBody : null].forEach(
+        (root) => {
+          if (!root) return;
+          const subMain = root.querySelector("[data-sheet-submain]");
+          if (subMain) subMain.innerHTML = subText;
+          STATEMENT_ROWS.forEach((row, idx) => {
+            const tr = root.querySelector(`tr[data-stmt-row="${idx}"]`);
+            if (!tr) return;
+            const { rowClass, badgeHtml } = getStatementRowVisual(row, idx);
+            tr.className = rowClass;
+            const badgeTd = tr.querySelector("[data-stmt-badge]");
+            if (badgeTd) badgeTd.innerHTML = badgeHtml;
+          });
+        }
+      );
+    }
+
+    function openDocStageModal(tabKey, triggerEl) {
+      if (!docStageModal) return;
+      if (tabKey) {
+        docState.activeTab = tabKey;
+      }
+      docModalReturnEl = triggerEl instanceof HTMLElement ? triggerEl : document.activeElement;
+      docModalReturnSelector = "";
+      docModalReturnIndex = -1;
+      if (docModalReturnEl instanceof HTMLElement && docChatFeed.contains(docModalReturnEl)) {
+        if (docModalReturnEl.hasAttribute("data-open-doc-modal")) {
+          docModalReturnSelector = "[data-open-doc-modal]";
+          docModalReturnIndex = [...docChatFeed.querySelectorAll("[data-open-doc-modal]")].indexOf(
+            docModalReturnEl
+          );
+        } else if (docModalReturnEl.hasAttribute("data-focus-vendor")) {
+          docModalReturnSelector = `[data-focus-vendor="${docModalReturnEl.dataset.focusVendor}"]`;
+          docModalReturnIndex = 0;
+        }
+      }
+      docStageModal.hidden = false;
+      document.body.classList.add("is-modal-open");
+      renderStagePanels();
+      requestAnimationFrame(() => {
+        if (btnCloseDocStageModal) {
+          if (!docLastInputKeyboard && document.activeElement instanceof HTMLElement) {
+            document.activeElement.blur();
+          }
+          btnCloseDocStageModal.focus({ preventScroll: true });
+        }
+      });
+    }
+
+    closeDocStageModal = function closeModal(restoreFocus = true) {
+      if (!docStageModal || docStageModal.hidden) return;
+      if (!docLastInputKeyboard && document.activeElement instanceof HTMLElement) {
+        document.activeElement.blur();
+      }
+      docStageModal.hidden = true;
+      document.body.classList.remove("is-modal-open");
+      if (restoreFocus) {
+        let targetToFocus =
+          docModalReturnEl && docModalReturnEl.isConnected ? docModalReturnEl : null;
+        if (!targetToFocus && docModalReturnSelector && docModalReturnIndex >= 0) {
+          const matches = docChatFeed.querySelectorAll(docModalReturnSelector);
+          targetToFocus = matches[docModalReturnIndex] || matches[0] || null;
+        }
+        if (targetToFocus && typeof targetToFocus.focus === "function") {
+          targetToFocus.focus({ preventScroll: true });
+        }
+      }
+      docModalReturnEl = null;
+      docModalReturnSelector = "";
+      docModalReturnIndex = -1;
+    };
+
+    function consumeMsgEnterClass(msgKey) {
+      if (docState.enteredMsgKeys.has(msgKey)) {
+        return "";
+      }
+      docState.enteredMsgKeys.add(msgKey);
+      return " doc-msg--enter";
+    }
+
+    function buildSlackUserMessageHtml(msgKey, timeLabel, text) {
+      const enterClass = consumeMsgEnterClass(msgKey);
+      return `
+        <article class="doc-msg doc-msg--user${enterClass}">
+          <div class="doc-msg-avatar doc-msg-avatar--user" aria-hidden="true">김</div>
+          <div class="doc-msg-main">
+            <div class="doc-msg-meta">
+              <span class="doc-msg-author">김담당</span>
+              <span class="doc-msg-time">${escapeHtml(timeLabel)}</span>
+            </div>
+            <p class="doc-msg-text">${escapeHtml(text)}</p>
+          </div>
+        </article>
+      `;
+    }
+
+    function buildSlackBotMessageHtml({
+      msgKey,
+      timeLabel,
+      typing = false,
+      bodyText = "",
+      attachmentHtml = "",
+      reactionsHtml = "",
+    }) {
+      const enterClass = consumeMsgEnterClass(msgKey);
+      const typingHtml = typing
+        ? '<span class="doc-typing-pill" aria-label="AI 정산 비서 작업 중"><span></span><span></span><span></span></span>'
+        : "";
+      const bodyHtml = bodyText ? `<p class="doc-msg-text">${escapeHtml(bodyText)}</p>` : "";
+      return `
+        <article class="doc-msg doc-msg--bot${enterClass}">
+          <div class="doc-msg-avatar doc-msg-avatar--bot" aria-hidden="true">AI</div>
+          <div class="doc-msg-main">
+            <div class="doc-msg-meta">
+              <span class="doc-msg-author">AI 정산 비서</span>
+              <span class="doc-slack-app-badge">APP</span>
+              <span class="doc-msg-time">${escapeHtml(timeLabel)}</span>
+              ${typingHtml}
+            </div>
+            ${bodyHtml}
+            ${attachmentHtml}
+            ${reactionsHtml}
+          </div>
+        </article>
+      `;
+    }
+
+    const DOC_SLACK_ICONS = {
+      spinner: '<span class="doc-work-spinner" aria-hidden="true"></span>',
+      warnTriangle:
+        '<svg class="doc-reaction-svg" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M7.13 2.38a1 1 0 0 1 1.74 0l5.4 9.62A1 1 0 0 1 13.4 13.5H2.6a1 1 0 0 1-.87-1.5l5.4-9.62Z" fill="#F59E0B" stroke="#D97706" stroke-width="1"/><path d="M8 6.1v3.1M8 11.2h.01" stroke="#1E293B" stroke-width="1.6" stroke-linecap="round"/></svg>',
+      checkCircle:
+        '<svg class="doc-reaction-svg" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="#10B981" stroke="#08744D" stroke-width="1"/><path d="M5.1 8.2 7.1 10.2l3.9-4.1" stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      mailEnvelope:
+        '<svg class="doc-reaction-svg" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="1.5" y="3.2" width="13" height="9.6" rx="2" fill="#1B64DA" stroke="#144EB3" stroke-width="1"/><path d="M2.4 4.3 8 8.4l5.6-4.1" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      tableGrid:
+        '<svg class="doc-reaction-svg" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="1.8" y="2.2" width="12.4" height="11.6" rx="2" fill="#ECFDF5" stroke="#08744D" stroke-width="1.3"/><path d="M1.8 6.1h12.4M1.8 9.9h12.4M6.2 6.1v7.7" stroke="#08744D" stroke-width="1.2"/></svg>',
+      gearCog:
+        '<svg class="doc-reaction-svg" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6.8 1.8h2.4l.35 1.55c.34.12.66.3.94.53l1.5-.52 1.2 2.08-1.16 1.07c.08.32.08.66 0 .98l1.16 1.07-1.2 2.08-1.5-.52c-.28.23-.6.41-.94.53L9.2 12.2H6.8l-.35-1.55a4.1 4.1 0 0 1-.94-.53l-1.5.52-1.2-2.08 1.16-1.07a3.9 3.9 0 0 1 0-.98L2.81 5.44l1.2-2.08 1.5.52c.28-.23.6-.41.94-.53L6.8 1.8Z" transform="translate(0 1)" fill="#EAF2FE" stroke="#1B64DA" stroke-width="1.2" stroke-linejoin="round"/><circle cx="8" cy="8" r="1.9" fill="#FFFFFF" stroke="#1B64DA" stroke-width="1.2"/></svg>',
+    };
+
+    function renderChatPane() {
+      const { sendCount, holdCount } = getCounts();
+
+      // Update top Slack channel status badge
+      if (docState.animStep === 1) {
+        docChatStatusPill.className = "doc-ai-pill doc-ai-pill--blue";
+        docChatStatusPill.textContent = "검산 중...";
+      } else if (docState.animStep === 2) {
+        docChatStatusPill.className = "doc-ai-pill doc-ai-pill--blue";
+        docChatStatusPill.textContent = "발송·정리 중...";
+      } else if (docState.animStep === 3) {
+        docChatStatusPill.className = "doc-ai-pill doc-ai-pill--blue";
+        docChatStatusPill.textContent = "규칙 반영 중...";
+      } else if (!docState.step1Done) {
+        docChatStatusPill.className = "doc-ai-pill";
+        docChatStatusPill.textContent = "대조 대기";
+      } else if (!docState.step2Done) {
+        docChatStatusPill.className = "doc-ai-pill doc-ai-pill--blue";
+        docChatStatusPill.textContent = "사람 승인 대기";
+      } else if (docState.ruleMode === "applied") {
+        docChatStatusPill.className = "doc-ai-pill doc-ai-pill--ok";
+        docChatStatusPill.textContent = "규칙 v1.1 반영됨";
+      } else {
+        docChatStatusPill.className = "doc-ai-pill doc-ai-pill--ok";
+        docChatStatusPill.textContent = "발송·회계 완료";
+      }
+
+      const messages = [];
+
+      // 0. Initial Ready Bot Message
+      messages.push(
+        buildSlackBotMessageHtml({
+          msgKey: "init",
+          timeLabel: docState.timeInit,
+          bodyText: "거래처 명세서 3건과 사내 단가표가 준비됐습니다. 대조를 시작할까요?",
+          attachmentHtml: `
+            <div class="doc-slack-att doc-slack-att--slate">
+              <span class="doc-att-ready-meta">대기 파일: A상사 PDF · B유통 엑셀 · C자재 엑셀 <span class="faq-nowrap">(총 10품목)</span></span>
+              <div class="doc-mobile-open-row">
+                <button type="button" class="doc-mobile-open-btn" data-open-doc-modal="sheet">받은 명세서 3건(10품목) 미리보기</button>
+              </div>
+            </div>
+          `,
+        })
+      );
+
+      // 1. Step 1 Timeline (Working or Approval Ready)
+      if (docState.animStep === 1 || docState.step1Done) {
+        messages.push(
+          buildSlackUserMessageHtml(
+            "u1",
+            docState.timeStep1User || docState.timeInit,
+            "받은 명세서 3건, 우리 단가표랑 맞춰줘"
+          )
+        );
+
+        if (docState.animStep === 1) {
+          const ratio = Math.max(0, Math.min(1, docState.animProgress / 100));
+          const s = docState.animSubStage;
+          const step1Class = s === 1 ? " is-active" : " is-done";
+          const step1Icon = s === 1 ? DOC_SLACK_ICONS.spinner : "✓";
+          const step1Text =
+            s === 1
+              ? "A상사 PDF · B유통/C자재 엑셀 읽는 중..."
+              : "파일 3건(10품목) 읽기 완료";
+
+          const step2Class = s < 2 ? "" : s === 2 ? " is-active" : " is-done";
+          const step2Icon = s < 2 ? "·" : s === 2 ? DOC_SLACK_ICONS.spinner : "✓";
+          const step2Text =
+            s < 2
+              ? "사내 계약 단가표와 규칙 코드 검산 대기"
+              : s === 2
+                ? "사내 계약 단가표와 규칙 코드 검산 중..."
+                : "규칙 코드 검산 완료";
+
+          const step3Class = s < 3 ? "" : " is-done";
+          const step3Icon = s < 3 ? "·" : "✓";
+          const step3Text =
+            s < 3
+              ? "오류 분리 및 정정 메일 초안 준비 대기"
+              : "오류 3건 포착 · 정정 메일 초안 준비 완료";
+
+          messages.push(
+            buildSlackBotMessageHtml({
+              msgKey: "a1-work",
+              timeLabel: docState.timeStep1User || docState.timeInit,
+              typing: true,
+              attachmentHtml: `
+                <div class="doc-slack-att doc-slack-att--blue" role="status">
+                  <div class="doc-work-head">
+                    <span class="doc-work-title">명세서 3건 · 사내 단가표 자동 대조 중</span>
+                  </div>
+                  <div class="doc-work-progress" aria-hidden="true">
+                    <div class="doc-work-progress-fill" style="transform: scaleX(${ratio.toFixed(3)});"></div>
+                  </div>
+                  <ul class="doc-work-checklist">
+                    <li class="doc-work-check-item${step1Class}">
+                      <span class="doc-work-check-icon" aria-hidden="true">${step1Icon}</span>
+                      <span>${step1Text}</span>
+                    </li>
+                    <li class="doc-work-check-item${step2Class}">
+                      <span class="doc-work-check-icon" aria-hidden="true">${step2Icon}</span>
+                      <span>${step2Text}</span>
+                    </li>
+                    <li class="doc-work-check-item${step3Class}">
+                      <span class="doc-work-check-icon" aria-hidden="true">${step3Icon}</span>
+                      <span>${step3Text}</span>
+                    </li>
+                  </ul>
+                </div>
+              `,
+            })
+          );
+        } else {
+          const isSettled = docState.step2Done;
+          const approvalRowsHtml = docState.vendors
+            .map((v) => {
+              const isFocused = docState.activeTab === "mail" && docState.selectedVendorId === v.id;
+              const issueClass =
+                v.issueType === "warn"
+                  ? "doc-approval-issue doc-approval-issue--warn"
+                  : "doc-approval-issue";
+              const switchClass = isSettled ? "doc-switch-btn is-settled" : "doc-switch-btn";
+              return `
+                <div class="doc-approval-row${isFocused ? " is-focused" : ""}${v.send ? "" : " is-held"}${isSettled ? " is-settled" : ""}">
+                  <button
+                    type="button"
+                    class="doc-approval-select-btn"
+                    data-focus-vendor="${escapeHtml(v.id)}"
+                    aria-label="${escapeHtml(v.vendor)} 정정 메일 초안 확인"
+                  >
+                    <span>${escapeHtml(v.vendor)} ·</span>
+                    <span class="${issueClass}">${escapeHtml(v.shortIssue)}</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="${switchClass}"
+                    data-toggle-vendor="${escapeHtml(v.id)}"
+                    aria-pressed="${String(v.send)}"
+                    aria-label="${escapeHtml(v.vendor)} 메일 발송 여부 전환"
+                  >
+                    ${v.send ? "발송 ✓" : "보류"}
+                  </button>
+                </div>
+              `;
+            })
+            .join("");
+
+          messages.push(
+            buildSlackBotMessageHtml({
+              msgKey: "a1-done",
+              timeLabel: docState.timeStep1Ai || docState.timeStep1User || docState.timeInit,
+              bodyText: "오류 3건(정상 7건 통과)을 찾았습니다. 보낼 거래처만 확인해 주세요.",
+              attachmentHtml: `
+                <div class="doc-slack-att doc-slack-att--warn${isSettled ? " is-completed" : ""}">
+                  <div class="doc-approval-card${isSettled ? " is-completed" : ""}" role="group" aria-label="오류 거래처 발송 및 보류 선택">
+                    ${approvalRowsHtml}
+                  </div>
+                  <div class="doc-mobile-open-row doc-mobile-open-row--pair">
+                    <button type="button" class="doc-mobile-open-btn" data-open-doc-modal="sheet">명세서 표 크게 보기</button>
+                    <button type="button" class="doc-mobile-open-btn" data-open-doc-modal="mail">정정 메일 보기</button>
+                  </div>
+                </div>
+              `,
+              reactionsHtml: `
+                <div class="doc-reaction-bar" aria-label="검산 요약: 오류 3건, 정상 7건">
+                  <span class="doc-reaction-pill">${DOC_SLACK_ICONS.warnTriangle}<strong>3</strong></span>
+                  <span class="doc-reaction-pill">${DOC_SLACK_ICONS.checkCircle}<strong>7</strong></span>
+                </div>
+              `,
+            })
+          );
+        }
+      }
+
+      // 2. Step 2 Timeline (Working or Send/ERP Completed)
+      if (docState.animStep === 2 || docState.step2Done) {
+        const userStep2Text =
+          sendCount > 0
+            ? `선택한 ${sendCount}곳 정정 메일 보내고 회계 표 정리해 줘`
+            : "전체 보류로 두고 정상 7건 회계 표 정리해 줘";
+
+        messages.push(
+          buildSlackUserMessageHtml(
+            "u2",
+            docState.timeStep2User || docState.timeInit,
+            userStep2Text
+          )
+        );
+
+        if (docState.animStep === 2) {
+          const ratio = Math.max(0, Math.min(1, docState.animProgress / 100));
+          messages.push(
+            buildSlackBotMessageHtml({
+              msgKey: "a2-work",
+              timeLabel: docState.timeStep2User || docState.timeInit,
+              typing: true,
+              attachmentHtml: `
+                <div class="doc-slack-att doc-slack-att--blue" role="status">
+                  <div class="doc-work-head">
+                    <span class="doc-work-title">${DOC_SLACK_ICONS.spinner}<span>정정 메일 발송 및 회계 업로드 양식 생성 중...</span></span>
+                  </div>
+                  <div class="doc-work-progress" aria-hidden="true">
+                    <div class="doc-work-progress-fill" style="transform: scaleX(${ratio.toFixed(3)});"></div>
+                  </div>
+                </div>
+              `,
+            })
+          );
+        } else {
+          messages.push(
+            buildSlackBotMessageHtml({
+              msgKey: "a2-done",
+              timeLabel: docState.timeStep2Ai || docState.timeStep2User || docState.timeInit,
+              bodyText: `${sendCount}곳 발송 · ${holdCount}곳 보류 및 정상 7건 회계 엑셀 정리를 마쳤습니다.`,
+              attachmentHtml: `
+                <div class="doc-slack-att doc-slack-att--ok">
+                  <div class="doc-exec-summary">
+                    <div class="doc-exec-meta-row">
+                      <span>실행 시각 ${escapeHtml(docState.executedTime)}</span>
+                      <span class="doc-cost-tag">AI 실비 수십~수백 원 수준</span>
+                    </div>
+                    <span class="doc-exec-sub">정상 7건 코드 합산: 수량 990 · 공급가액 2,515,000원</span>
+                  </div>
+                  <div class="doc-mobile-open-row">
+                    <button type="button" class="doc-mobile-open-btn" data-open-doc-modal="erp">회계 엑셀 7건 보기</button>
+                  </div>
+                </div>
+              `,
+              reactionsHtml: `
+                <div class="doc-reaction-bar" aria-label="실행 완료: 발송 ${sendCount}곳, 회계 7건, 승인 1건">
+                  <span class="doc-reaction-pill">${DOC_SLACK_ICONS.mailEnvelope}<strong>${sendCount}</strong></span>
+                  <span class="doc-reaction-pill">${DOC_SLACK_ICONS.tableGrid}<strong>7</strong></span>
+                  <span class="doc-reaction-pill">${DOC_SLACK_ICONS.checkCircle}<strong>1</strong></span>
+                </div>
+              `,
+            })
+          );
+        }
+      }
+
+      // 3. Step 3 Timeline (Working, Applied v1.1, or Reverted v1.0 — strictly idempotent!)
+      if (docState.step2Done && (docState.animStep === 3 || docState.ruleMode !== "none")) {
+        messages.push(
+          buildSlackUserMessageHtml(
+            "u3",
+            docState.timeStep3User || docState.timeInit,
+            "앞으로 50만 원 미만은 메일 빼고 표에만 남겨줘"
+          )
+        );
+
+        const ruleSafetyNoteHtml = `
+          <div class="doc-rule-inline-note">
+            <span>셀프 수정 허용: 문구·단가표·기준값·알림시간</span>
+            <span>안전 보호 고정: 계산식·승인 권한 잠금</span>
+          </div>
+        `;
+
+        if (docState.animStep === 3) {
+          const ratio = Math.max(0, Math.min(1, docState.animProgress / 100));
+          messages.push(
+            buildSlackBotMessageHtml({
+              msgKey: "a3-work",
+              timeLabel: docState.timeStep3User || docState.timeInit,
+              typing: true,
+              attachmentHtml: `
+                <div class="doc-slack-att doc-slack-att--blue" role="status">
+                  <div class="doc-work-head">
+                    <span class="doc-work-title">${DOC_SLACK_ICONS.spinner}<span>업무 규칙서 v1.1 반영 및 샘플 테스트 중...</span></span>
+                  </div>
+                  <div class="doc-work-progress" aria-hidden="true">
+                    <div class="doc-work-progress-fill" style="transform: scaleX(${ratio.toFixed(3)});"></div>
+                  </div>
+                </div>
+              `,
+            })
+          );
+        } else if (docState.ruleMode === "applied") {
+          messages.push(
+            buildSlackBotMessageHtml({
+              msgKey: "a3-done",
+              timeLabel: docState.timeStep3Ai || docState.timeStep3User || docState.timeInit,
+              bodyText: "규칙 v1.1을 반영했습니다. (E부품 32만 원 건: 메일 제외 · 표 유지)",
+              attachmentHtml: `
+                <div class="doc-slack-att doc-slack-att--blue">
+                  ${ruleSafetyNoteHtml}
+                  <button type="button" class="doc-rule-revert-btn" id="btnDocRuleRevert">이전 규칙으로 되돌리기</button>
+                </div>
+              `,
+              reactionsHtml: `
+                <div class="doc-reaction-bar" aria-label="업무 규칙 v1.1 적용됨">
+                  <span class="doc-reaction-pill">${DOC_SLACK_ICONS.gearCog}<strong>v1.1</strong></span>
+                </div>
+              `,
+            })
+          );
+        } else {
+          messages.push(
+            buildSlackBotMessageHtml({
+              msgKey: "a3-done",
+              timeLabel: docState.timeStep3Ai || docState.timeStep3User || docState.timeInit,
+              bodyText: "이전 규칙(v1.0)으로 되돌렸습니다. (E부품 32만 원 건: 메일 포함 복구)",
+              attachmentHtml: `
+                <div class="doc-slack-att doc-slack-att--slate">
+                  ${ruleSafetyNoteHtml}
+                </div>
+              `,
+            })
+          );
+        }
+      }
+
+      docChatFeed.innerHTML = messages.join("");
+
+      // Bind dynamic timeline controls
+      docChatFeed.querySelectorAll("[data-focus-vendor]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          docState.selectedVendorId = btn.dataset.focusVendor;
+          docState.activeTab = "mail";
+          if (window.innerWidth <= 900) {
+            openDocStageModal("mail", btn);
+          } else {
+            renderStagePanels();
+            renderChatPane();
+          }
+        });
+      });
+
+      docChatFeed.querySelectorAll("[data-toggle-vendor]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = docState.vendors.find((v) => v.id === btn.dataset.toggleVendor);
+          if (!target) return;
+          target.send = !target.send;
+          docState.selectedVendorId = target.id;
+
+          // P1-1 State Integrity: retoggling switch cancels active timers & resets Step 2/3 completion
+          if (docState.step2Done || docState.animStep === 2 || docState.animStep === 3) {
+            clearDocAnimTimers();
+            docState.step2Done = false;
+            docState.executedTime = "";
+            docState.ruleMode = "none";
+            docState.timeStep2User = "";
+            docState.timeStep2Ai = "";
+            docState.timeStep3User = "";
+            docState.timeStep3Ai = "";
+            ["u2", "a2-work", "a2-done", "u3", "a3-work", "a3-done"].forEach((k) =>
+              docState.enteredMsgKeys.delete(k)
+            );
+            if (docState.activeTab === "erp") {
+              docState.activeTab = "mail";
+            }
+          }
+          syncDocWorkspace();
+        });
+      });
+
+      docChatFeed.querySelectorAll("[data-open-doc-modal]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          openDocStageModal(btn.dataset.openDocModal, btn);
+        });
+      });
+
+      const btnDocRuleRevert = document.getElementById("btnDocRuleRevert");
+      if (btnDocRuleRevert) {
+        btnDocRuleRevert.addEventListener("click", () => {
+          clearDocAnimTimers();
+          docState.ruleMode = "reverted";
+          docState.timeStep3Ai = formatSlackClock();
+          syncDocWorkspace({ scrollChatToEnd: true });
+        });
+      }
+
+      // Sync Bottom Slack Composer Single-Tap Button
+      if (docState.busy) {
+        btnDocChatAction.disabled = true;
+        btnDocChatAction.className = "btn btn-blue doc-chat-primary-btn is-busy";
+        btnDocChatAction.innerHTML =
+          '<span class="doc-btn-spinner" aria-hidden="true"></span><span class="doc-chat-btn-text">처리 중...</span>';
+        btnDocChatResetSub.hidden = !docState.step1Done && !docState.step2Done;
+      } else if (!docState.step1Done) {
+        btnDocChatAction.disabled = false;
+        btnDocChatAction.className = "btn btn-blue doc-chat-primary-btn";
+        btnDocChatAction.innerHTML =
+          '<span class="doc-chat-btn-text">1. "받은 명세서 3건, 단가표랑 맞춰줘"</span><span class="doc-chat-send-chip" aria-hidden="true">➤</span>';
+        btnDocChatResetSub.hidden = true;
+      } else if (!docState.step2Done) {
+        const step2Label =
+          sendCount > 0
+            ? `2. 선택한 ${sendCount}곳 메일 발송하기`
+            : "2. 전체 보류로 확정하기";
+        btnDocChatAction.disabled = false;
+        btnDocChatAction.className = "btn btn-blue doc-chat-primary-btn";
+        btnDocChatAction.innerHTML = `<span class="doc-chat-btn-text">${escapeHtml(step2Label)}</span><span class="doc-chat-send-chip" aria-hidden="true">➤</span>`;
+        btnDocChatResetSub.hidden = false;
+      } else if (docState.ruleMode !== "applied") {
+        btnDocChatAction.disabled = false;
+        btnDocChatAction.className = "btn btn-blue doc-chat-primary-btn";
+        btnDocChatAction.innerHTML =
+          '<span class="doc-chat-btn-text">3. "앞으로 50만 원 미만은 메일 빼고 표에만 남겨줘"</span><span class="doc-chat-send-chip" aria-hidden="true">➤</span>';
+        btnDocChatResetSub.hidden = false;
+      } else {
+        btnDocChatAction.disabled = false;
+        btnDocChatAction.className = "btn btn-soft doc-chat-primary-btn is-reset-mode";
+        btnDocChatAction.innerHTML =
+          '<span class="doc-chat-btn-text">처음부터 다시 체험하기</span><span class="doc-chat-send-chip" aria-hidden="true">↺</span>';
+        btnDocChatResetSub.hidden = true;
+      }
+    }
+
+    function syncChatFeedFade() {
+      if (!docChatFeed) return;
+      docChatFeed.classList.toggle("is-scrolled-top", docChatFeed.scrollTop > 4);
+    }
+
+    function scrollChatFeedToEnd() {
+      if (!docChatFeed) return;
+      const reduced = isDocReducedMotion();
+      requestAnimationFrame(() => {
+        if (reduced) {
+          docChatFeed.scrollTop = docChatFeed.scrollHeight;
+        } else {
+          docChatFeed.scrollTo({
+            top: docChatFeed.scrollHeight,
+            behavior: "smooth",
+          });
+        }
+        syncChatFeedFade();
+      });
+    }
+
+    if (docChatFeed) {
+      docChatFeed.addEventListener("scroll", syncChatFeedFade, { passive: true });
+    }
+
+    function syncDocWorkspace({ scrollChatToEnd = false } = {}) {
+      renderChatPane();
+      renderStagePanels();
+      if (docChatFeed) {
+        if (scrollChatToEnd) {
+          scrollChatFeedToEnd();
+        } else {
+          if (!docState.step1Done && docState.animStep === 0) {
+            docChatFeed.scrollTop = 0;
+          }
+          syncChatFeedFade();
+        }
+      }
+    }
+
+    function runDocStep1() {
+      docState.timeStep1User = formatSlackClock();
+      docState.activeTab = "sheet";
+
+      if (isDocReducedMotion()) {
+        docState.step1Done = true;
+        docState.timeStep1Ai = formatSlackClock();
+        syncDocWorkspace({ scrollChatToEnd: true });
+        return;
+      }
+
+      clearDocAnimTimers();
+      docState.busy = true;
+      docState.animStep = 1;
+      docState.animSubStage = 1;
+      docState.animProgress = 30;
+      docState.scannedRowCount = 0;
+      docState.scanningRowIndex = -1;
+      syncDocWorkspace({ scrollChatToEnd: true });
+
+      // 420ms: Step 1 file read done -> Step 2 rule code row-by-row scan starts (10 rows * 65ms)
+      scheduleDocTimer(() => {
+        docState.animSubStage = 2;
+        docState.animProgress = 35;
+        docState.scanningRowIndex = 0;
+        docState.scannedRowCount = 0;
+        renderChatPane();
+        updateSheetScanInPlace();
+        scrollChatFeedToEnd();
+      }, 420);
+
+      for (let i = 1; i <= STATEMENT_ROWS.length; i += 1) {
+        scheduleDocTimer(() => {
+          docState.scannedRowCount = i;
+          docState.scanningRowIndex = i < STATEMENT_ROWS.length ? i : -1;
+          docState.animProgress = Math.min(86, 35 + Math.round((i / STATEMENT_ROWS.length) * 50));
+          updateWorkingProgressInPlace();
+          updateSheetScanInPlace();
+        }, 420 + i * 65);
+      }
+
+      // 1150ms: Step 2 & Step 3 checklist done (100% progress)
+      scheduleDocTimer(() => {
+        docState.scannedRowCount = STATEMENT_ROWS.length;
+        docState.scanningRowIndex = -1;
+        docState.animSubStage = 3;
+        docState.animProgress = 100;
+        renderChatPane();
+        updateSheetScanInPlace();
+        scrollChatFeedToEnd();
+      }, 1150);
+
+      // 1450ms: Finalize into Slack Approval Attachment Card + Reactions
+      scheduleDocTimer(() => {
+        clearDocAnimTimers();
+        docState.step1Done = true;
+        docState.timeStep1Ai = formatSlackClock();
+        syncDocWorkspace({ scrollChatToEnd: true });
+      }, 1450);
+    }
+
+    function runDocStep2() {
+      docState.timeStep2User = formatSlackClock();
+      ["a2-work", "a2-done"].forEach((k) => docState.enteredMsgKeys.delete(k));
+
+      if (isDocReducedMotion()) {
+        docState.step2Done = true;
+        docState.executedTime = formatShortTime();
+        docState.timeStep2Ai = formatSlackClock();
+        docState.activeTab = "erp";
+        syncDocWorkspace({ scrollChatToEnd: true });
+        return;
+      }
+
+      clearDocAnimTimers();
+      docState.busy = true;
+      docState.animStep = 2;
+      docState.animProgress = 22;
+      syncDocWorkspace({ scrollChatToEnd: true });
+
+      scheduleDocTimer(() => {
+        docState.animProgress = 68;
+        updateWorkingProgressInPlace();
+      }, 320);
+
+      scheduleDocTimer(() => {
+        docState.animProgress = 100;
+        updateWorkingProgressInPlace();
+      }, 720);
+
+      // 950ms: Switch to ERP tab with staggered row reveal + Green Completion Card
+      scheduleDocTimer(() => {
+        clearDocAnimTimers();
+        docState.step2Done = true;
+        docState.executedTime = formatShortTime();
+        docState.timeStep2Ai = formatSlackClock();
+        docState.activeTab = "erp";
+        docState.justRevealedErp = true;
+        syncDocWorkspace({ scrollChatToEnd: true });
+      }, 950);
+    }
+
+    function runDocStep3() {
+      docState.timeStep3User = formatSlackClock();
+      ["a3-work", "a3-done"].forEach((k) => docState.enteredMsgKeys.delete(k));
+
+      if (isDocReducedMotion()) {
+        docState.ruleMode = "applied";
+        docState.timeStep3Ai = formatSlackClock();
+        syncDocWorkspace({ scrollChatToEnd: true });
+        return;
+      }
+
+      clearDocAnimTimers();
+      docState.busy = true;
+      docState.animStep = 3;
+      docState.animProgress = 26;
+      syncDocWorkspace({ scrollChatToEnd: true });
+
+      scheduleDocTimer(() => {
+        docState.animProgress = 74;
+        updateWorkingProgressInPlace();
+      }, 300);
+
+      scheduleDocTimer(() => {
+        docState.animProgress = 100;
+        updateWorkingProgressInPlace();
+      }, 650);
+
+      // 850ms: Slide in Rule v1.1 banner + Blue Rule Card
+      scheduleDocTimer(() => {
+        clearDocAnimTimers();
+        docState.ruleMode = "applied";
+        docState.timeStep3Ai = formatSlackClock();
+        docState.justRevealedRule = true;
+        syncDocWorkspace({ scrollChatToEnd: true });
+      }, 850);
+    }
+
+    // Bottom Primary Button Click Handler (Steps 1 -> 2 -> 3 -> Reset)
+    btnDocChatAction.addEventListener("click", () => {
+      if (docState.busy) return;
+
+      if (docTourIndex !== -1) {
+        closeDocTour(true, false);
+      }
+
+      if (!docState.step1Done) {
+        runDocStep1();
+        return;
+      }
+
+      if (!docState.step2Done) {
+        runDocStep2();
+        return;
+      }
+
+      if (docState.ruleMode !== "applied") {
+        runDocStep3();
+        return;
+      }
+
+      resetDocAiState();
+    });
+
+    if (btnDocChatResetSub) {
+      btnDocChatResetSub.addEventListener("click", () => {
+        resetDocAiState();
+      });
+    }
+
+    // Desktop Stage Tabs
+    docStageTabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        docState.activeTab = tab.dataset.docStageTab;
+        renderStagePanels();
+        renderChatPane();
+      });
+    });
+
+    // Mobile Modal Stage Tabs & Close Controls
+    docModalTabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        docState.activeTab = tab.dataset.docModalTab;
+        renderStagePanels();
+        renderChatPane();
+      });
+    });
+
+    if (btnCloseDocStageModal) {
+      btnCloseDocStageModal.addEventListener("click", () => closeDocStageModal(true));
+    }
+    if (docStageModalBackdrop) {
+      docStageModalBackdrop.addEventListener("click", () => closeDocStageModal(true));
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (!docStageModal || docStageModal.hidden) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeDocStageModal(true);
+      } else if (e.key === "Tab") {
+        const focusables = Array.from(
+          docStageModal.querySelectorAll("button:not([disabled]), [href], [tabindex]:not([tabindex='-1'])")
+        ).filter((el) => el.offsetParent !== null);
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus({ preventScroll: true });
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus({ preventScroll: true });
+        }
+      }
+    });
+
+    // Demo 2 2-Step Spotlight Tour
+    const DOC_TOUR_STEPS = [
+      {
+        getTarget: () => btnDocChatAction,
+        title: "1단계: 파란 버튼만 순서대로 눌러 보세요",
+        desc: "타이핑이나 파일 업로드 없이, 아래 파란 지시 버튼만 누르면 단가 대조부터 승인 발송까지 진행됩니다.",
+        descFallback:
+          "타이핑이나 파일 업로드 없이, 강조된 파란 지시 버튼만 누르면 단가 대조부터 승인 발송까지 진행됩니다.",
+        nextLabel: "다음",
+      },
+      {
+        getTarget: () => {
+          if (window.innerWidth <= 900) {
+            return (
+              docChatFeed.querySelector(".doc-mobile-open-btn") ||
+              docChatFeed
+            );
+          }
+          return docStagePane;
+        },
+        title: "2단계: 대조 표와 메일·회계 결과를 바로 확인합니다",
+        desc: "오른쪽 결과 화면에서 명세서 대조 표와 정정 메일 초안, 회계 엑셀 결과를 실시간으로 확인합니다.",
+        descMobile:
+          "대화창 안의 미리보기·결과 보기 버튼을 누르면 대조 표와 메일·회계 엑셀 전체 화면을 바로 확인합니다.",
+        nextLabel: "시작하기",
+      },
+    ];
+
+    isDocTourDone = function checkDocTourDone() {
+      try {
+        return sessionStorage.getItem(DOC_TOUR_SESSION_KEY) === "1";
+      } catch {
+        return false;
+      }
+    };
+
+    function markDocTourDone() {
+      try {
+        sessionStorage.setItem(DOC_TOUR_SESSION_KEY, "1");
+      } catch {
+        // Ignore private browsing storage limits
+      }
+    }
+
+    function positionDocTourStep() {
+      if (docTourIndex < 0 || !docTourLayer || docTourLayer.hidden) return;
+      const stepDef = DOC_TOUR_STEPS[docTourIndex];
+      const target = stepDef && stepDef.getTarget();
+      if (!target) return;
+
+      const rect = target.getBoundingClientRect();
+      const pad = docTourIndex === 0 ? 4 : 8;
+      const spotTop = Math.max(8, rect.top - pad);
+      const spotLeft = Math.max(8, rect.left - pad);
+      const spotWidth = Math.min(window.innerWidth - 16, rect.width + pad * 2);
+      const spotHeight = Math.min(window.innerHeight - 16, rect.height + pad * 2);
+
+      docTourSpotlight.style.top = `${spotTop}px`;
+      docTourSpotlight.style.left = `${spotLeft}px`;
+      docTourSpotlight.style.width = `${spotWidth}px`;
+      docTourSpotlight.style.height = `${spotHeight}px`;
+
+      const cardRect = docTourCard.getBoundingClientRect();
+      const cardW = cardRect.width || Math.min(360, window.innerWidth - 32);
+      const cardH = cardRect.height || 205;
+      const gap = 14;
+      const margin = 16;
+
+      let cardTop;
+      let cardLeft;
+
+      if (window.innerWidth > 900 && docTourIndex === 0) {
+        cardLeft = spotLeft + (spotWidth - cardW) / 2;
+        if (spotTop >= cardH + gap + margin) {
+          cardTop = spotTop - cardH - gap;
+        } else {
+          cardLeft = spotLeft + spotWidth + gap;
+          cardTop = spotTop - cardH + spotHeight;
+        }
+      } else if (window.innerWidth > 900 && docTourIndex === 1) {
+        cardLeft = Math.max(margin, spotLeft - cardW - gap);
+        cardTop = spotTop + 24;
+      } else {
+        const spaceAbove = spotTop;
+        const spaceBelow = window.innerHeight - (spotTop + spotHeight);
+        if (spaceBelow >= cardH + gap + margin) {
+          cardTop = spotTop + spotHeight + gap;
+        } else if (spaceAbove >= cardH + gap + margin) {
+          cardTop = spotTop - cardH - gap;
+        } else {
+          cardTop = margin + 64;
+        }
+        cardLeft = spotLeft;
+      }
+
+      cardTop = Math.max(margin, Math.min(cardTop, window.innerHeight - cardH - margin));
+      cardLeft = Math.max(margin, Math.min(cardLeft, window.innerWidth - cardW - margin));
+
+      docTourCard.style.top = `${cardTop}px`;
+      docTourCard.style.left = `${cardLeft}px`;
+
+      if (docTourDesc) {
+        if (docTourIndex === 0) {
+          const isCardStrictlyAbove = cardTop + cardH <= spotTop + 4;
+          docTourDesc.textContent = isCardStrictlyAbove
+            ? stepDef.desc
+            : stepDef.descFallback;
+        } else if (docTourIndex === 1) {
+          docTourDesc.textContent =
+            window.innerWidth <= 900 && stepDef.descMobile
+              ? stepDef.descMobile
+              : stepDef.desc;
+        }
+      }
+    }
+
+    function renderDocTourStep(idx) {
+      if (!docTourLayer) return;
+      docTourIndex = idx;
+      const stepDef = DOC_TOUR_STEPS[idx];
+      if (!stepDef) {
+        closeDocTour(true);
+        return;
+      }
+
+      docTourProgress.textContent = `${idx + 1} / ${DOC_TOUR_STEPS.length}`;
+      docTourTitle.textContent = stepDef.title;
+      docTourDesc.textContent = stepDef.desc;
+      btnDocTourNext.textContent = stepDef.nextLabel;
+
+      if (docTourDots) {
+        [...docTourDots.children].forEach((dot, i) => {
+          dot.classList.toggle("is-active", i === idx);
+        });
+      }
+
+      docTourLayer.hidden = false;
+      const target = stepDef.getTarget();
+      if (target) {
+        const r = target.getBoundingClientRect();
+        if (r.top < 64 || r.bottom > window.innerHeight - 16) {
+          target.scrollIntoView({ behavior: "instant", block: "center" });
+        }
+      }
+
+      requestAnimationFrame(() => {
+        positionDocTourStep();
+        if (!docLastInputKeyboard && docTourCard) {
+          docTourCard.focus({ preventScroll: true });
+        } else if (btnDocTourNext) {
+          btnDocTourNext.focus({ preventScroll: true });
+        }
+      });
+    }
+
+    startDocTour = function openDocTour() {
+      if (viewDemoDocAi.hidden) return;
+      closeDocStageModal(false);
+      if (docTourIndex === -1 && document.activeElement instanceof HTMLElement) {
+        docTourPrevFocusEl = document.activeElement;
+      }
+      renderDocTourStep(0);
+    };
+
+    closeDocTour = function dismissDocTour(persist = true, restoreFocus = true) {
+      const wasOpen = docTourIndex !== -1 || (docTourLayer && !docTourLayer.hidden);
+      docTourIndex = -1;
+      if (!docLastInputKeyboard && document.activeElement instanceof HTMLElement) {
+        document.activeElement.blur();
+      }
+      if (docTourLayer) docTourLayer.hidden = true;
+      if (persist) markDocTourDone();
+      if (wasOpen && restoreFocus) {
+        const visibleReplay = [...replayDocTourBtns].find(
+          (el) => el.isConnected && el.offsetParent !== null
+        );
+        const fallback =
+          (docTourPrevFocusEl &&
+          docTourPrevFocusEl.isConnected &&
+          docTourPrevFocusEl.offsetParent !== null
+            ? docTourPrevFocusEl
+            : visibleReplay) || docAiHeading;
+        if (fallback && typeof fallback.focus === "function") {
+          fallback.focus({ preventScroll: true });
+        }
+      }
+      docTourPrevFocusEl = null;
+    };
+
+    if (btnDocTourNext) {
+      btnDocTourNext.addEventListener("click", () => {
+        if (docTourIndex + 1 < DOC_TOUR_STEPS.length) {
+          renderDocTourStep(docTourIndex + 1);
+        } else {
+          closeDocTour(true);
+        }
+      });
+    }
+
+    if (btnDocTourSkip) {
+      btnDocTourSkip.addEventListener("click", () => closeDocTour(true));
+    }
+
+    if (docTourClickShield) {
+      docTourClickShield.addEventListener("click", () => closeDocTour(true));
+    }
+
+    replayDocTourBtns.forEach((btn) => {
+      btn.addEventListener("click", () => startDocTour());
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (docTourIndex === -1 || !docTourLayer || docTourLayer.hidden) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeDocTour(true);
+      } else if (e.key === "Tab") {
+        const focusables = [btnDocTourSkip, btnDocTourNext].filter(
+          (el) => el && !el.disabled && el.offsetParent !== null
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && (document.activeElement === first || document.activeElement === docTourCard)) {
+          e.preventDefault();
+          last.focus({ preventScroll: true });
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus({ preventScroll: true });
+        } else if (!docTourCard.contains(document.activeElement)) {
+          e.preventDefault();
+          first.focus({ preventScroll: true });
+        }
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      positionDocTourStep();
+      syncTableScrollFades(docStageBody);
+      if (docStageModal && !docStageModal.hidden) {
+        syncTableScrollFades(docStageModalBody);
+      }
+      if (window.innerWidth > 900 && docStageModal && !docStageModal.hidden) {
+        closeDocStageModal(false);
+      }
+    });
+    window.addEventListener("scroll", positionDocTourStep, { passive: true });
+
+    syncDocWorkspace();
+  }
+
   applyRoute(false);
 })();
