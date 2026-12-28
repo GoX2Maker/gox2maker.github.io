@@ -4,21 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>업무 자동화 체험 데모 | Gox2Maker</title>
-  <meta name="description" content="6년 차 개발자가 회사 실무에 맞춰 만드는 업무 자동화 프로그램을 설치 없이 직접 눌러보고 체험해 보실 수 있습니다. 정기 보고서 자동화, 거래처 명세서 AI 자동 대조 데모와 구축 사례를 안내합니다." />
+  <meta name="description" content="6년 차 개발자가 회사 실무에 맞춰 만드는 업무 자동화 프로그램을 설치 없이 직접 눌러보고 체험해 보실 수 있습니다. 정기 보고서 자동화, 거래처 명세서 AI 자동 대조, 자료 전달과 AI 지시로 만드는 견적서와 계약서 자동 발행 데모를 안내합니다." />
   <link rel="canonical" href="https://gox2maker.github.io/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://gox2maker.github.io/" />
   <meta property="og:title" content="업무 자동화 체험 데모 | Gox2Maker" />
-  <meta property="og:description" content="6년 차 개발자가 회사 실무에 맞춰 만드는 업무 자동화 프로그램을 설치 없이 직접 눌러보고 체험해 보실 수 있습니다. 정기 보고서 자동화, 거래처 명세서 AI 자동 대조 데모와 구축 사례를 안내합니다." />
+  <meta property="og:description" content="6년 차 개발자가 회사 실무에 맞춰 만드는 업무 자동화 프로그램을 설치 없이 직접 눌러보고 체험해 보실 수 있습니다. 정기 보고서 자동화, 거래처 명세서 AI 자동 대조, 자료 전달과 AI 지시로 만드는 견적서와 계약서 자동 발행 데모를 안내합니다." />
   <meta property="og:image" content="https://gox2maker.github.io/assets/og-showcase.png?v=20261217-10" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="업무 자동화 체험 데모 | Gox2Maker" />
-  <meta name="twitter:description" content="6년 차 개발자가 회사 실무에 맞춰 만드는 업무 자동화 프로그램을 설치 없이 직접 눌러보고 체험해 보실 수 있습니다. 정기 보고서 자동화, 거래처 명세서 AI 자동 대조 데모와 구축 사례를 안내합니다." />
+  <meta name="twitter:description" content="6년 차 개발자가 회사 실무에 맞춰 만드는 업무 자동화 프로그램을 설치 없이 직접 눌러보고 체험해 보실 수 있습니다. 정기 보고서 자동화, 거래처 명세서 AI 자동 대조, 자료 전달과 AI 지시로 만드는 견적서와 계약서 자동 발행 데모를 안내합니다." />
   <meta name="twitter:image" content="https://gox2maker.github.io/assets/og-showcase.png?v=20261217-10" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23191f28'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='14' fill='%23ffffff'%3EG2%3C/text%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="styles.css?v=20261224-5" />
+  <link rel="stylesheet" href="styles.css?v=20261224-10" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">본문 바로가기</a>
@@ -94,14 +94,23 @@
               </div>
             </article>
 
-            <!-- Remaining 1 Slim Upcoming Teaser Bar -->
-            <div class="veiled-card veiled-card--wide" aria-label="순차 공개 예정 데모">
-              <div class="veiled-teaser-copy">
-                <strong>다음 데모 준비 중</strong>
-                <p>거래명세서 자동 발행·재고 알림 등 실무 데모를 순차 공개합니다.</p>
+            <!-- Live Interactive Artifact 3 -->
+            <article class="artifact-card artifact-card--live">
+              <div class="artifact-visual" data-open-demo="quote-contract" role="button" tabindex="0" aria-label="견적서·계약서 자동 발행 데모 열기">
+                <img src="assets/demo-quote-thumb.webp?v=20261224-4" alt="좌측 1:1 AI 문서 비서 대화창에서 상담 메모를 첨부해 요청하고, 우측에서 전용 프로그램이 원 단위 검산과 A4 견적서, 계약서 1원 불일치 차단을 실시간 반영하는 데모 썸네일" width="1200" height="750" decoding="async" />
               </div>
-              <span class="veiled-teaser-badge">순차 공개</span>
-            </div>
+
+              <div class="artifact-foot">
+                <div>
+                  <h2 class="artifact-title">견적서·계약서 자동 발행</h2>
+                  <p class="artifact-caption">AI 비서와 1:1 대화로 자료를 넘겨 지시하고, 프로그램이 원 단위 검산부터 계약서 1원 불일치 차단까지</p>
+                </div>
+                <div class="artifact-actions">
+                  <button type="button" class="btn btn-blue btn-sm" data-open-demo="quote-contract">체험하기</button>
+                  <a href="cases/quote-contract-automation/" class="btn btn-white btn-sm">사례 보기</a>
+                </div>
+              </div>
+            </article>
           </div>
         </div>
       </section>
@@ -686,6 +695,306 @@
         </div>
       </div>
     </div>
+
+    <!-- =========================================================
+         VIEW 4: GUIDED 3-CLICK QUOTE & CONTRACT ISSUANCE (#view-demo-quote-contract)
+         ========================================================= -->
+    <div id="view-demo-quote-contract" hidden>
+      <div class="demo-header-bar qc-header-bar">
+        <div class="container">
+          <div class="demo-header-row">
+            <div class="demo-title-block">
+              <div class="demo-nav-top">
+                <button type="button" class="back-link" data-go-catalog>← 데모 목록</button>
+                <button type="button" class="tour-replay-btn tour-replay-btn--mobile" id="btnReplayQcTourMobile" data-replay-qc-tour>체험 안내</button>
+              </div>
+              <h1 class="demo-page-title" id="qcHeading" tabindex="-1">견적서·계약서 자동 발행</h1>
+            </div>
+
+            <div class="demo-header-actions" id="qcHeaderActions">
+              <button type="button" class="tour-replay-btn tour-replay-btn--desktop" id="btnReplayQcTour" data-replay-qc-tour>체험 안내</button>
+              <a href="cases/quote-contract-automation/" class="btn btn-soft btn-sm">사례 보기</a>
+              <button type="button" class="btn btn-soft-blue btn-sm" id="btnCopyConsultQc" data-copy-consult="demo-quote-contract">문의 문구 복사</button>
+            </div>
+          </div>
+
+          <!-- Row 1: One-Tap Virtual B2B Project Presets -->
+          <div class="queue-bar qc-queue-bar" aria-label="예시 거래처 프리셋 선택">
+            <div class="queue-chips" id="qcPresetChips" role="group" aria-label="예시 프로젝트 선택"></div>
+            <select id="qcMobilePresetSelect" class="mobile-site-select" aria-label="예시 프로젝트 선택"></select>
+          </div>
+
+          <!-- Row 2: 3-Step Guided Stepper -->
+          <nav class="guided-stepper qc-stepper" id="qcStepper" aria-label="3단계 체험 순서">
+            <button type="button" class="step-tab" data-qc-step="1" aria-current="step">
+              <span class="step-num">1</span>
+              <span>자료 전달·지시</span>
+            </button>
+            <button type="button" class="step-tab" data-qc-step="2">
+              <span class="step-num">2</span>
+              <span>견적 확인·수정</span>
+            </button>
+            <button type="button" class="step-tab" data-qc-step="3">
+              <span class="step-num">3</span>
+              <span>계약 대조·발행</span>
+            </button>
+          </nav>
+        </div>
+      </div>
+
+      <section class="qc-main-section">
+        <!-- [v5 Mobile <=680px Only] 2-Tab Mode Switcher (AI 대화 ↔ 결과물 A4) -->
+        <div class="qc-mobile-mode-bar" id="qcMobileModeBar">
+          <div class="qc-mobile-mode-inner">
+            <div class="qc-mode-segmented" role="tablist" aria-label="대화창과 결과물 화면 전환">
+              <button
+                type="button"
+                class="qc-mode-tab"
+                id="btnQcMobileTabChat"
+                role="tab"
+                aria-selected="true"
+                aria-controls="qcChatPanel"
+                data-qc-mobile-tab="chat"
+              >
+                <svg class="qc-mode-icon" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M2.5 3.75A1.75 1.75 0 0 1 4.25 2h7.5a1.75 1.75 0 0 1 1.75 1.75v5.5A1.75 1.75 0 0 1 11.75 11H6.6L3.4 13.4c-.36.27-.9.01-.9-.44V3.75Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                </svg>
+                <span class="qc-mode-label">AI 대화</span>
+              </button>
+
+              <button
+                type="button"
+                class="qc-mode-tab"
+                id="btnQcMobileTabDoc"
+                role="tab"
+                aria-selected="false"
+                aria-controls="qcStagePanel"
+                data-qc-mobile-tab="doc"
+              >
+                <svg class="qc-mode-icon" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M4.25 2h5.1l2.9 2.9v9.1A1.25 1.25 0 0 1 11 15.25H4.25A1.25 1.25 0 0 1 3 14V3.25A1.25 1.25 0 0 1 4.25 2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                  <path d="M9.25 2.25V5h2.75M5.5 8h5M5.5 10.75h3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+                </svg>
+                <span class="qc-mode-label">결과물<span class="qc-tab-suffix-a4"> (A4)</span></span>
+                <span class="qc-mode-badge qc-mode-badge--neutral" id="qcMobileDocBadge">초안</span>
+                <span class="qc-mode-dot" id="qcMobileDocDot" aria-hidden="true" hidden></span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="container">
+          <div class="app-shell qc-app-shell" id="qcAppShell" data-mobile-tab="chat">
+            <!-- Left 1:1 AI Document Assistant Chat Panel (v3) -->
+            <aside class="qc-chat-panel" id="qcChatPanel" aria-label="1:1 AI 문서 비서 대화창">
+              <!-- Zone 1: Chat Top Mini Bar (44px) -->
+              <header class="qc-chat-head">
+                <div class="qc-chat-brand">
+                  <span class="qc-spark-icon" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                      <path d="M8 1.5L9.55 6.45L14.5 8L9.55 9.55L8 14.5L6.45 9.55L1.5 8L6.45 6.45L8 1.5Z" fill="currentColor" />
+                    </svg>
+                  </span>
+                  <strong>AI 문서 비서</strong>
+                  <span class="qc-chat-status" id="qcChatStatus">
+                    <span class="qc-status-dot qc-status-dot--ok" id="qcChatStatusDot" aria-hidden="true"></span>
+                    <span id="qcChatStatusLabel">대화 준비됨</span>
+                  </span>
+                </div>
+                <button type="button" class="qc-new-chat-btn" id="btnQcNewChat">새 대화 ↺</button>
+              </header>
+
+              <!-- Zone 2: Live Accumulating Chat Feed -->
+              <div class="qc-chat-feed" id="qcChatFeed" role="log" aria-live="polite" aria-label="AI 문서 비서 대화 내역"></div>
+
+              <!-- Zone 3: Bottom AI Chat Composer (데스크톱: 패널 하단 / 모바일 <=680px: 뷰포트 하단 고정 일원화) -->
+              <div class="qc-chat-composer" id="qcChatComposer">
+                <!-- S0 첨부 메모 미리보기 펼침 카드 (입력창 바로 위로 열림) -->
+                <div class="qc-composer-memo" id="qcComposerMemo" hidden></div>
+
+                <!-- 입력창 텍스트 탭 시 짧은 안내 힌트 (기본 hidden, 1.8초 후 자동 숨김) -->
+                <div class="qc-composer-nudge" id="qcComposerNudge" role="status" aria-live="polite" hidden>
+                  오른쪽 파란 전송 버튼(↑)을 눌러 보내세요
+                </div>
+
+                <!-- 상황별 추천 지시 칩 (S0·S4에서는 비움/hidden, S2·S3·S5에서 1줄 노출) -->
+                <div class="qc-suggest-chips-wrap" id="qcSuggestChipsWrap" hidden>
+                  <div class="qc-suggest-chips" id="qcSuggestChips" role="group" aria-label="빠른 대화 지시 칩"></div>
+                </div>
+
+                <!-- [모드 A] 기본 진짜 채팅 입력창 (S0, S1, S2, S2b, S3) -->
+                <div class="qc-composer-shell" id="qcComposerShell">
+                  <!-- 첨부 파일 칩 줄 (S0 미확정 단계에서만 표시, 그 외 hidden) -->
+                  <div class="qc-composer-attach-row" id="qcComposerAttachRow" hidden>
+                    <button type="button" class="qc-composer-attach-chip" id="btnQcAttachMemo" data-qc-action="toggle-composer-memo" aria-expanded="false">
+                      <span class="qc-clip-icon" aria-hidden="true">
+                        <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+                          <path d="M10.8 4.2L5.9 9.1a1.75 1.75 0 0 0 2.48 2.48l5.3-5.3a3.1 3.1 0 1 0-4.38-4.38L3.7 7.5a4.45 4.45 0 0 0 6.3 6.3l4.6-4.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                      </span>
+                      <span class="qc-composer-attach-name" id="qcComposerAttachName">한빛설비_상담메모.txt</span>
+                      <span class="qc-composer-attach-toggle" id="qcComposerAttachToggle">미리보기</span>
+                    </button>
+                  </div>
+
+                  <!-- 본문 입력 줄: 좌측 비편집 텍스트 필드 + 우측 파란 원형 ↑ 전송 버튼 -->
+                  <div class="qc-composer-main-row">
+                    <div
+                      class="qc-composer-field"
+                      id="qcComposerField"
+                      role="textbox"
+                      aria-readonly="true"
+                      aria-multiline="true"
+                      aria-label="전송할 대화 내용 (자동 입력됨, 오른쪽 전송 버튼을 눌러 보내세요)"
+                      tabindex="-1"
+                    >
+                      <span class="qc-composer-text" id="qcComposerText"></span><span class="qc-caret" id="qcComposerCaret" aria-hidden="true"></span>
+                      <span class="qc-composer-placeholder" id="qcComposerPlaceholder" hidden>AI가 내용을 정리하고 검산 중...</span>
+                    </div>
+
+                    <button
+                      type="button"
+                      class="qc-send-btn qc-send-btn--ready"
+                      id="btnQcSendPrimary"
+                      aria-label="메시지 전송"
+                      title="메시지 전송"
+                    >
+                      <svg class="qc-send-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path d="M8 12.75V3.5M8 3.5L3.75 7.75M8 3.5L12.25 7.75" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- [모드 B] S4 1원 불일치 잠금 입력 바 (단일 주 복구 CTA) -->
+                <div class="qc-composer-locked" id="qcComposerLocked" hidden>
+                  <button type="button" class="qc-locked-status" id="btnQcLockedIssue" disabled>
+                    <span aria-hidden="true">🔒</span>
+                    <span class="qc-locked-label-full">발행 잠김 (-1원 오차)</span>
+                    <span class="qc-locked-label-short">발행 잠김 (-1원)</span>
+                  </button>
+                  <button type="button" class="btn btn-blue btn-sm qc-restore-cta" id="btnQcRestoreMatch" data-qc-action="restore-match">
+                    견적서 기준으로 맞추기
+                  </button>
+                </div>
+
+                <!-- [모드 C] S5 발행 완료 입력 바 (채팅 바 리듬 유지, 2-액션) -->
+                <div class="qc-composer-issued" id="qcComposerIssued" hidden>
+                  <button type="button" class="qc-issued-cycle-btn" id="btnQcCycleNext">
+                    <span>다른 예시로 새 대화</span>
+                    <span class="qc-issued-cycle-icon" aria-hidden="true">↺</span>
+                  </button>
+                  <a
+                    href="https://soomgo.com/profile/users/14540453"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn btn-blue btn-sm qc-issued-soomgo-btn"
+                    id="linkQcComposerSoomgo"
+                  >
+                    숨고 문의 ↗
+                  </a>
+                </div>
+              </div>
+            </aside>
+
+            <!-- Right Studio A4 Document Preview Stage -->
+            <section class="app-stage qc-stage" id="qcStagePanel" aria-label="A4 견적서 및 계약서 미리보기">
+              <div class="stage-body qc-stage-body">
+                <div class="doc-controls qc-doc-controls">
+                  <div class="page-switcher" id="qcPageSwitcher" role="group" aria-label="문서 페이지 전환">
+                    <button type="button" data-qc-page="1" aria-pressed="true" id="btnQcPage1">1p 요약 표지</button>
+                    <button type="button" data-qc-page="2" aria-pressed="false" id="btnQcPage2">2p 세부 내역·일정</button>
+                  </div>
+                  <span class="micro-hint" id="qcStageHint">AI 대화 대기 · 초안 미리보기</span>
+                  <span class="step2-saved-pill qc-stage-pill" id="qcStagePill" hidden>견적서 v1.0 확정됨</span>
+                </div>
+
+                <div class="paper-wrap" id="qcPaperWrap">
+                  <div class="paper-sheet qc-paper-sheet" id="qcPaperSheet" aria-live="polite"></div>
+                </div>
+
+                <div class="post-send-consult" id="qcPostSendConsult" hidden>
+                  <div class="consult-copy-block">
+                    <strong>우리 회사 견적서·계약서 양식으로도 동일하게 제작할 수 있습니다</strong>
+                    <p>자료부터 정리하지 않으셔도 괜찮습니다. 숨고 채팅에 아래 번호만 편하게 남겨주시면 맞춰 안내해 드립니다.</p>
+                    <ul class="consult-choice-list" aria-label="3초 문의 번호 안내">
+                      <li>① 반복 작업 하나부터 우선 자동화</li>
+                      <li>② 검산·승인 화면 맞춤 구성</li>
+                      <li>③ 채팅으로 범위부터 같이 정리</li>
+                    </ul>
+                    <p class="consult-optional-note">지금 쓰시는 엑셀 견적서나 워드·한글 계약서 화면 캡처가 있으시면 함께 올려주셔도 좋습니다.</p>
+                  </div>
+                  <div class="artifact-actions">
+                    <a href="https://soomgo.com/profile/users/14540453" target="_blank" rel="noopener noreferrer" class="btn btn-blue btn-sm">숨고에서 문의하기</a>
+                    <a href="cases/quote-contract-automation/" class="btn btn-soft-blue btn-sm">사례 보기</a>
+                    <button type="button" class="btn btn-soft btn-sm" data-copy-consult="demo-quote-contract">문의 문구 복사</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="qc-mobile-doc-bar" id="qcMobileDocBar" role="region" aria-label="결과물 화면 빠른 이동"></div>
+            </section>
+          </div>
+
+          <!-- Collapsed Policy Details & 1-Line Reassurance Strip -->
+          <div class="doc-chat-policy-wrap qc-policy-wrap">
+            <details class="doc-chat-policy-details" id="qcPolicyDetails">
+              <summary>비용 · 보안 · A/S · 법률 안내 보기</summary>
+              <div class="doc-chat-policy-body">
+                <div class="doc-chat-policy-row">
+                  <strong>제작 비용</strong>
+                  <p>담당자 PC에서 실행하는 전용 검산·PDF 프로그램은 가벼운 <span class="faq-nowrap">프로그램(20만 원~,</span> 보통 3일~1주)으로 제작하며 개발사 월 구독료는 0원입니다. 사내 AI 자동 연동(API)을 함께 붙이는 경우 AI 사용료만 회사 명의 계정에 실비 청구됩니다(선불 소액 충전 권장). 다중 서식, 이메일 발송, 사내 보관함까지 묶어야 한다면 중간 맞춤 조율이나 시스템 <span class="faq-nowrap">구축(500만 원~)으로</span> 확장할 수 있습니다.</p>
+                </div>
+                <div class="doc-chat-policy-row">
+                  <strong>보안과 보관</strong>
+                  <p>전용 검산·PDF 프로그램은 회사 단가, 고객사, 계좌 정보를 담당자 PC 내부에서만 처리합니다. AI 연동을 함께 쓰실 때도 학습 미사용 기업용 설정과 민감 정보 가림 옵션을 적용할 수 있으며, 발행한 버전별 PDF는 덮어쓰지 않도록 보호합니다.</p>
+                </div>
+                <div class="doc-chat-policy-row">
+                  <strong>A/S 기준</strong>
+                  <p>계약 범위 내 계산과 서식 버그는 6개월 무상 수정(단순 세팅형 30일)해 드립니다. 납품 후 회사 양식 개편이나 새 기능 추가, 외부 AI 정책 변경 대응은 필요한 부분만 별도 협의로 진행할 수 있습니다.</p>
+                </div>
+                <div class="doc-chat-policy-row">
+                  <strong>법률 안내</strong>
+                  <p>본 프로그램은 법률 자문이 아니라, 회사가 확정한 표준 양식과 조항 문구를 기준으로 금액 검산, 조항 번호 정렬, 문서 채움을 자동화하는 실무 도구입니다. 개별 거래 조건과 조항의 법적 검토가 필요하면 법률 전문가 확인을 권장합니다.</p>
+                </div>
+              </div>
+            </details>
+
+            <div class="demo-reassure-strip qc-reassure-strip" id="qcReassureStrip">
+              <span>가벼운 <strong class="faq-nowrap">프로그램(20만 원~)</strong>부터 시스템 <strong class="faq-nowrap">구축(500만 원~)</strong>까지 회사 양식에 맞춰 제작합니다.</span>
+              <div class="qc-reassure-links">
+                <a href="cases/quote-contract-automation/" class="quiet-link">구축 사례 보기 →</a>
+                <a href="pricing/" class="quiet-link">비용·진행 보기 →</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Demo 3 2-Step Interactive Spotlight Tour -->
+      <div class="tour-layer" id="qcTourLayer" role="dialog" aria-modal="true" aria-labelledby="qcTourTitle" hidden>
+        <div class="tour-click-shield" id="qcTourClickShield"></div>
+        <div class="tour-spotlight" id="qcTourSpotlight" aria-hidden="true"></div>
+        <div class="tour-card" id="qcTourCard">
+          <div class="tour-card-top">
+            <span class="tour-progress" id="qcTourProgress">1 / 2</span>
+            <button type="button" class="tour-skip" id="btnQcTourSkip">건너뛰기</button>
+          </div>
+          <h2 class="tour-title" id="qcTourTitle">1단계: AI 문서 비서에게 자료를 보내 대화로 지시해 보세요</h2>
+          <p class="tour-desc" id="qcTourDesc">직접 타자를 칠 필요 없이, 채팅 입력창에 준비된 내용을 보고 오른쪽 파란 전송 버튼(↑)만 누르면 1:1 대화처럼 견적서와 계약서 작성이 이어집니다.</p>
+          <div class="tour-foot">
+            <div class="tour-dots" id="qcTourDots" aria-hidden="true">
+              <span class="is-active"></span>
+              <span></span>
+            </div>
+            <button type="button" class="btn btn-blue btn-sm" id="btnQcTourNext">다음</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Clean Full 2-Page Print Output -->
+      <div class="print-full-qc" id="printFullQuoteContract" aria-hidden="true"></div>
+    </div>
   </main>
 
   <footer class="site-footer">
@@ -695,6 +1004,6 @@
     </div>
   </footer>
 
-  <script src="showcase.js?v=20261224-3"></script>
+  <script src="showcase.js?v=20261224-8"></script>
 </body>
 </html>

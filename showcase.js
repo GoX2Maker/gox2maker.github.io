@@ -34,7 +34,11 @@
       "정기 보고서 자동화 데모를 보고 문의드립니다.\n희망 진행 번호(① 반복 작업 하나부터 우선 자동화 / ② 검산·승인·보고서 화면 맞춤 구성 / ③ 채팅으로 범위부터 같이 정리): \n간단한 업무 설명(선택): ",
     "demo-doc-ai":
       "거래처 명세서 AI 자동 대조 데모를 보고 문의드립니다.\n희망 진행 번호(① 반복 작업 하나부터 우선 자동화 / ② 검산·승인 화면 맞춤 구성 / ③ 채팅으로 범위부터 같이 정리): \n간단한 업무 설명(선택): ",
+    "demo-quote-contract":
+      "1:1 AI 비서 대화와 전용 프로그램 검산으로 만드는 견적서·계약서 자동 발행 데모를 보고 문의드립니다.\n희망 진행 번호(① 반복 작업 하나부터 우선 자동화 / ② AI 대화 정리·프로그램 검산 맞춤 구성 / ③ 채팅으로 범위부터 같이 정리): \n간단한 업무 설명(선택): ",
     case: "D사 정기 보고서 자동화 구축 사례를 보고 문의드립니다.\n희망 진행 번호(① 반복 작업 하나부터 우선 자동화 / ② 정기 보고서·발송 시스템 맞춤 구성 / ③ 채팅으로 범위부터 같이 정리): \n간단한 업무 설명(선택): ",
+    "case-quote":
+      "견적서·계약서 자동 발행 구축 사례를 보고 문의드립니다.\n희망 진행 번호(① 반복 작업 하나부터 우선 자동화 / ② AI 대화 정리·프로그램 검산 맞춤 구성 / ③ 채팅으로 범위부터 같이 정리): \n간단한 업무 설명(선택): ",
     hub: "Gox2Maker 구축 사례 목록을 보고 문의드립니다.\n희망 진행 번호(① 반복 작업 하나부터 우선 자동화 / ② 검산·승인 화면 맞춤 구성 / ③ 채팅으로 범위부터 같이 정리): \n간단한 업무 설명(선택): ",
     pricing:
       "제작 비용과 진행 절차를 보고 문의드립니다.\n희망 진행 번호(① 반복 작업 하나부터 우선 자동화 / ② 검산·승인 화면 맞춤 구성 / ③ 채팅으로 범위부터 같이 정리): \n간단한 업무 설명(선택): ",
@@ -155,7 +159,9 @@
     const isShort = btn.dataset.copyShort === "1";
     let rawCtx = btn.dataset.copyConsult || "";
     if (!rawCtx || rawCtx === "demo") {
-      if (btn.closest("#view-demo-doc-ai")) {
+      if (btn.closest("#view-demo-quote-contract")) {
+        rawCtx = "demo-quote-contract";
+      } else if (btn.closest("#view-demo-doc-ai")) {
         rawCtx = "demo-doc-ai";
       } else if (document.getElementById("view-demo-report")) {
         rawCtx = "demo-report";
@@ -736,11 +742,13 @@
   const viewCatalog = document.getElementById("view-catalog");
   const viewDemoReport = document.getElementById("view-demo-report");
   const viewDemoDocAi = document.getElementById("view-demo-doc-ai");
+  const viewDemoQuoteContract = document.getElementById("view-demo-quote-contract");
   if (!viewCatalog || !viewDemoReport) return;
 
   const catalogHeading = document.getElementById("catalogHeading");
   const demoHeading = document.getElementById("demoHeading");
   const docAiHeading = document.getElementById("docAiHeading");
+  const qcHeading = document.getElementById("qcHeading");
 
   function applyRoute(userTriggered = false) {
     const hash = window.location.hash || "#catalog";
@@ -748,21 +756,31 @@
     const isDocAiDemo = Boolean(
       viewDemoDocAi && (hash === "#demo-doc-ai" || hash === "#demo/doc-automation")
     );
-    const isCatalog = !isReportDemo && !isDocAiDemo;
+    const isQcDemo = Boolean(
+      viewDemoQuoteContract &&
+        (hash === "#demo/quote-contract" || hash === "#demo-quote-contract")
+    );
+    const isCatalog = !isReportDemo && !isDocAiDemo && !isQcDemo;
 
     document.body.classList.toggle("is-demo-route", isReportDemo);
     document.body.classList.toggle("is-doc-ai-route", isDocAiDemo);
+    document.body.classList.toggle("is-quote-contract-route", isQcDemo);
     viewCatalog.hidden = !isCatalog;
     viewDemoReport.hidden = !isReportDemo;
     if (viewDemoDocAi) {
       viewDemoDocAi.hidden = !isDocAiDemo;
+    }
+    if (viewDemoQuoteContract) {
+      viewDemoQuoteContract.hidden = !isQcDemo;
     }
 
     document.title = isReportDemo
       ? "정기 보고서 자동화 | Gox2Maker"
       : isDocAiDemo
         ? "거래처 명세서 AI 자동 대조 | Gox2Maker"
-        : "Gox2Maker | 엑셀·PDF 업무 자동화 및 맞춤 프로그램 쇼케이스";
+        : isQcDemo
+          ? "견적서·계약서 자동 발행 | Gox2Maker"
+          : "업무 자동화 체험 데모 | Gox2Maker";
 
     updateMobileStickyCtaVisibility();
 
@@ -776,6 +794,11 @@
       closeDocTour(false, false);
     }
 
+    if (!isQcDemo) {
+      cancelQcAnimations();
+      closeQcTour(false, false);
+    }
+
     if (userTriggered) {
       const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "instant";
       window.scrollTo({ top: 0, behavior });
@@ -783,7 +806,9 @@
         ? demoHeading
         : isDocAiDemo
           ? docAiHeading
-          : catalogHeading;
+          : isQcDemo
+            ? qcHeading
+            : catalogHeading;
       if (targetHeading) targetHeading.focus({ preventScroll: true });
     }
 
@@ -4549,6 +4574,2566 @@
 
     syncDocWorkspace();
   }
+
+  /* =========================================================
+     6. DEMO 3 (v4): 1:1 AI DOCUMENT ASSISTANT CHAT <-> LIVE A4 CANVAS (#view-demo-quote-contract)
+     ========================================================= */
+  var qcTourIndex = -1;
+  var cancelQcAnimations = () => {};
+  var closeQcTour = () => {};
+  var isQcTourDone = () => true;
+  var startQcTour = () => {};
+
+  function initQuoteContractDemo() {
+    if (!viewDemoQuoteContract) return;
+
+    const QC_SUPPLIER = {
+      name: "예시 제작사 (가상)",
+      phone: "010-0000-0000",
+      bankAccount: "예시은행 DEMO-0000 (예금주 예시 제작사)",
+      issuedOn: "2026년 12월 24일",
+      validUntil: "2027년 01월 07일",
+      contractDate: "2026년 12월 24일",
+    };
+
+    const QC_RATIOS = {
+      "30-40-30": {
+        key: "30-40-30",
+        label: "30 / 40 / 30%",
+        shortCode: "30/40/30",
+        shortPct: "30/40/30%",
+        orderLabel: '"30/40/30%로"',
+        steps: [
+          { name: "착수금", short: "착수금", percent: 30, timing: "계약 체결 후 3영업일 이내" },
+          { name: "중도금", short: "중도금", percent: 40, timing: "중간 화면 시연 확인 후" },
+          { name: "잔금", short: "잔금", percent: 30, timing: "최종 검수 및 납품 완료 후" },
+        ],
+      },
+      "50-50": {
+        key: "50-50",
+        label: "50 / 50%",
+        shortCode: "50/50",
+        shortPct: "50/50%",
+        orderLabel: '"50/50%로"',
+        steps: [
+          { name: "착수금", short: "착수금", percent: 50, timing: "계약 체결 후 3영업일 이내" },
+          { name: "잔금", short: "잔금", percent: 50, timing: "최종 검수 및 납품 완료 후" },
+        ],
+      },
+      "33-34-33": {
+        key: "33-34-33",
+        label: "33 / 34 / 33%",
+        shortCode: "33/34/33",
+        shortPct: "33/34/33%",
+        orderLabel: '"33/34/33%로"',
+        steps: [
+          { name: "착수금", short: "착수금", percent: 33, timing: "계약 체결 후 3영업일 이내" },
+          { name: "중도금", short: "중도금", percent: 34, timing: "중간 화면 시연 확인 후" },
+          { name: "잔금", short: "잔금", percent: 33, timing: "최종 검수 및 납품 완료 후" },
+        ],
+      },
+    };
+
+    const QC_PRESET_ORDER = ["facility", "interior", "logistics"];
+
+    const QC_PRESETS = {
+      facility: {
+        id: "facility",
+        chipName: "한빛설비",
+        chipAmount: "700만 원",
+        sourceFile: "한빛설비_상담메모.txt",
+        sourceDesc: "한빛설비 상담 메모",
+        sourceLines: [
+          "수신 (주)한빛설비 김도현 팀장 · 현장 설비 정기점검 및 월간 PDF 자동화",
+          "공수 설계 0.5 · 개발 1.0 · 검수 0.5 · 기간 4주 · 착수금 30 / 중도금 40 / 잔금 30%",
+        ],
+        recipient: "(주)한빛설비 김도현 팀장",
+        projectName: "현장 설비 정기점검 및 보고서 자동화 프로그램",
+        target: "현장 설비 점검표 입력·검산 및 월간 보고서 PDF 발행 업무",
+        features: "점검표 누락 검증, 설비별 A4 결과 보고서 자동 생성, 담당자 권한 구분",
+        duration: "착수일로부터 4주 (설계 1주 · 개발 2주 · 검수 1주)",
+        basisNote: "단계별 투입 공수(MM) × 기준 단가 산정 (원 미만 반올림)",
+        defaultRatio: "30-40-30",
+        phases: [
+          {
+            key: "design",
+            name: "설계",
+            summary: "현장 점검 양식 분석 및 화면·데이터 구조 설계",
+            effort: 0.5,
+            rateWon: 4000000,
+            tasks: [{ name: "점검 항목 표준화 및 화면 흐름 설계", baseEffort: 0.5 }],
+          },
+          {
+            key: "dev",
+            name: "개발",
+            summary: "점검표 검증, 설비별 A4 PDF 생성, 권한 관리",
+            effort: 1.0,
+            rateWon: 4000000,
+            tasks: [
+              { name: "현장 점검표 입력 및 필수값 누락 검증", baseEffort: 0.4 },
+              { name: "설비별 A4 결과 보고서 PDF 자동 생성", baseEffort: 0.35 },
+              { name: "담당자 권한 구분 및 발행 이력 보관", baseEffort: 0.25 },
+            ],
+          },
+          {
+            key: "qa",
+            name: "검수",
+            summary: "실제 양식 대조 검수, 사용자 안내 및 안정화",
+            effort: 0.5,
+            rateWon: 2000000,
+            tasks: [{ name: "실제 보고서 양식 대조 검수 및 사용 안내", baseEffort: 0.5 }],
+          },
+        ],
+        schedule: [
+          { when: "1주 차", item: "요구사항·양식 설계", output: "화면·항목 구성표", check: "점검표 필수 항목 및 출력 서식 확정" },
+          { when: "2~3주 차", item: "핵심 자동화 구현", output: "중간 실행 화면·샘플 PDF", check: "누락 차단 및 설비별 PDF 시연 확인" },
+          { when: "4주 차", item: "검수·납품·안내", output: "실행 프로그램·매뉴얼", check: "실제 데이터 대조 통과 및 6개월 무상 A/S 개시" },
+        ],
+      },
+      interior: {
+        id: "interior",
+        chipName: "서연인테리어",
+        chipAmount: "165만 원",
+        sourceFile: "서연인테리어_요청정리.txt",
+        sourceDesc: "서연인테리어 요청 정리",
+        sourceLines: [
+          "수신 서연인테리어 박지은 실장 · 시공 자재 단가 검산 및 A4 견적서 도구",
+          "공수 설계 0.15 · 개발 0.35 · 검수 0.1 · 기간 1주 · 착수금 50 / 잔금 50%",
+        ],
+        recipient: "서연인테리어 박지은 실장",
+        projectName: "시공 자재 견적 검산 및 A4 견적서 자동 발행 도구",
+        target: "공정별 시공 자재 단가 검산 및 고객 제출용 A4 견적서 작성 업무",
+        features: "자재 단가·수량 원 단위 검산, 한글 금액 자동 표기, A4 견적서 PDF 출력",
+        duration: "착수일로부터 1주 (설계 1일 · 개발 4일 · 검수 2일)",
+        basisNote: "단일 PC 실행형 가벼운 프로그램 기준 산정 (원 미만 반올림)",
+        defaultRatio: "50-50",
+        phases: [
+          {
+            key: "design",
+            name: "설계",
+            summary: "자재 단가표 구조 및 견적 양식 항목 매핑",
+            effort: 0.15,
+            rateWon: 3000000,
+            tasks: [{ name: "자재 단가표 및 견적 서식 항목 기준 정리", baseEffort: 0.15 }],
+          },
+          {
+            key: "dev",
+            name: "개발",
+            summary: "공정별 단가 자동 검산 및 A4 견적서 PDF 변환",
+            effort: 0.35,
+            rateWon: 3000000,
+            tasks: [
+              { name: "공정별 자재 단가·부가세·한글 금액 자동 검산", baseEffort: 0.2 },
+              { name: "고객 제출용 A4 견적서 페이지 나눔 및 PDF 출력", baseEffort: 0.15 },
+            ],
+          },
+          {
+            key: "qa",
+            name: "검수",
+            summary: "샘플 견적 10건 검산 대조 및 담당자 PC 설치",
+            effort: 0.1,
+            rateWon: 1500000,
+            tasks: [{ name: "실제 견적서 양식 대조 검수 및 PC 설치", baseEffort: 0.1 }],
+          },
+        ],
+        schedule: [
+          { when: "1~2일 차", item: "단가표·서식 매핑", output: "입력 엑셀·출력 시안", check: "공정 분류 및 표지·내역 표 구성 확인" },
+          { when: "3~5일 차", item: "검산·PDF 도구 구현", output: "PC 실행 파일·샘플 PDF", check: "반올림·한글 금액·페이지 나눔 시연 확인" },
+          { when: "6~7일 차", item: "설치 및 사용 안내", output: "최종 프로그램·가이드", check: "담당자 PC 단독 실행 확인 및 6개월 무상 A/S" },
+        ],
+      },
+      logistics: {
+        id: "logistics",
+        chipName: "다온물류",
+        chipAmount: "419만 원",
+        sourceFile: "다온물류_단가및일정.txt",
+        sourceDesc: "다온물류 단가·일정 자료",
+        sourceLines: [
+          "수신 (주)다온물류 정우성 과장 · 화주사별 발주 집계 및 월간 정산 PDF",
+          "공수 설계 0.35 · 개발 0.75 · 검수 0.25 · 기간 3주 · 착수금 33 / 중도금 34 / 잔금 33%",
+        ],
+        recipient: "(주)다온물류 정우성 과장",
+        projectName: "화주사별 발주 집계 및 월간 정산서 자동 발행 프로그램",
+        target: "화주사별 출고·운임 발주서 집계 및 월간 정산 PDF 발행 업무",
+        features: "화주사별 운임 단가 대조, 누락 건 사전 차단, 월간 정산서 A4 PDF 생성",
+        duration: "착수일로부터 3주 (설계 4일 · 개발 2주 · 검수 3일)",
+        basisNote: "단계별 투입 공수(MM) × 기준 단가 산정 (원 미만 반올림)",
+        defaultRatio: "33-34-33",
+        phases: [
+          {
+            key: "design",
+            name: "설계",
+            summary: "화주사별 운임 기준표 및 정산 양식 규칙 설계",
+            effort: 0.35,
+            rateWon: 3400000,
+            tasks: [{ name: "화주사별 운임표 및 정산 항목 규칙 설계", baseEffort: 0.35 }],
+          },
+          {
+            key: "dev",
+            name: "개발",
+            summary: "발주 내역 자동 집계 및 화주사별 정산 PDF 생성",
+            effort: 0.75,
+            rateWon: 3400000,
+            tasks: [
+              { name: "화주사별 발주 집계 및 운임 단가 자동 검산", baseEffort: 0.4 },
+              { name: "월간 정산서 A4 PDF 일괄 발행 및 버전 보호", baseEffort: 0.35 },
+            ],
+          },
+          {
+            key: "qa",
+            name: "검수",
+            summary: "과거 정산 내역 교차 검증 및 담당자 인수 안내",
+            effort: 0.25,
+            rateWon: 1800000,
+            tasks: [{ name: "전월 정산 금액 교차 검증 및 운영 안내", baseEffort: 0.25 }],
+          },
+        ],
+        schedule: [
+          { when: "1주 차", item: "운임표·정산서 설계", output: "검산 규칙·양식 정의서", check: "화주사별 운임 조건 및 예외 기준 확정" },
+          { when: "2주 차", item: "집계·PDF 생성 구현", output: "중간 시연 화면·정산 PDF", check: "누락 차단 및 정산 금액 일치 확인" },
+          { when: "3주 차", item: "교차 검수 및 납품", output: "최종 프로그램·운영 문서", check: "실제 발주 파일 대조 통과 및 6개월 무상 A/S" },
+        ],
+      },
+    };
+
+    // Pure Function 1: Integer Won -> Formal Korean Financial Words ("일금 칠백만 원정")
+    function toKoreanWon(amount) {
+      const n = Math.round(Number(amount) || 0);
+      if (n <= 0) return "일금 영 원정";
+      const digits = ["", "일", "이", "삼", "사", "오", "육", "칠", "팔", "구"];
+      const smallUnits = ["", "십", "백", "천"];
+      const bigUnits = ["", "만", "억", "조"];
+
+      let remaining = n;
+      let groupIndex = 0;
+      const parts = [];
+
+      while (remaining > 0 && groupIndex < bigUnits.length) {
+        const chunk = remaining % 10000;
+        if (chunk > 0) {
+          let chunkWords = "";
+          let temp = chunk;
+          let pos = 0;
+          while (temp > 0) {
+            const d = temp % 10;
+            if (d > 0) {
+              chunkWords = `${digits[d]}${smallUnits[pos]}${chunkWords}`;
+            }
+            temp = Math.floor(temp / 10);
+            pos += 1;
+          }
+          parts.unshift(`${chunkWords}${bigUnits[groupIndex]}`);
+        }
+        remaining = Math.floor(remaining / 10000);
+        groupIndex += 1;
+      }
+
+      return `일금 ${parts.join("")} 원정`;
+    }
+
+    function formatWon(n) {
+      return Math.round(Number(n) || 0).toLocaleString("ko-KR");
+    }
+
+    function formatEffort(val) {
+      const rounded = Math.round(Number(val) * 100) / 100;
+      if (Number.isInteger(rounded)) return rounded.toFixed(1);
+      const s = rounded.toFixed(2);
+      return s.endsWith("0") ? s.slice(0, -1) : s;
+    }
+
+    // Pure Function 2: Exact Won Rounding & Cumulative Split Payment Math (0-won discrepancy guaranteed)
+    function computeQuoteContractMath(preset, ratioKey, vatPercent = 10) {
+      const ratioDef = QC_RATIOS[ratioKey] || QC_RATIOS["30-40-30"];
+
+      const computedPhases = preset.phases.map((phase) => {
+        const safeEffort = phase.effort;
+        const amountWon = Math.round(safeEffort * phase.rateWon);
+
+        const baseSum = phase.tasks.reduce((acc, t) => acc + t.baseEffort, 0) || 1;
+        let cumWeight = 0;
+        let prevTaskWon = 0;
+        let prevTaskEffort = 0;
+
+        const computedTasks = phase.tasks.map((task, idx) => {
+          const isLast = idx === phase.tasks.length - 1;
+          cumWeight += task.baseEffort / baseSum;
+          const cumTaskWon = isLast ? amountWon : Math.round(amountWon * cumWeight);
+          const taskWon = cumTaskWon - prevTaskWon;
+          prevTaskWon = cumTaskWon;
+
+          const cumEffortRounded = isLast
+            ? Math.round(safeEffort * 100) / 100
+            : Math.round(safeEffort * cumWeight * 100) / 100;
+          const taskEffort = Math.max(0, Math.round((cumEffortRounded - prevTaskEffort) * 100) / 100);
+          prevTaskEffort = cumEffortRounded;
+
+          return {
+            name: task.name,
+            effort: taskEffort,
+            amountWon: taskWon,
+          };
+        });
+
+        return {
+          ...phase,
+          effort: safeEffort,
+          amountWon,
+          tasks: computedTasks,
+        };
+      });
+
+      const totalEffort =
+        Math.round(computedPhases.reduce((sum, p) => sum + p.effort, 0) * 100) / 100;
+      const netWon = computedPhases.reduce((sum, p) => sum + p.amountWon, 0);
+      const vatWon = Math.round((netWon * vatPercent) / 100);
+      const grossWon = netWon + vatWon;
+      const ratioPercentSum = ratioDef.steps.reduce((sum, s) => sum + s.percent, 0);
+
+      let cumPercent = 0;
+      let prevCumWon = 0;
+      const payments = ratioDef.steps.map((step) => {
+        cumPercent += step.percent;
+        const cumWon = Math.round((netWon * cumPercent) / 100);
+        const stepWon = cumWon - prevCumWon;
+        prevCumWon = cumWon;
+        return {
+          ...step,
+          amountWon: stepWon,
+        };
+      });
+
+      const paymentSumWon = payments.reduce((sum, p) => sum + p.amountWon, 0);
+
+      return {
+        phases: computedPhases,
+        totalEffort,
+        netWon,
+        vatWon,
+        grossWon,
+        vatPercent,
+        netInWords: toKoreanWon(netWon),
+        ratioDef,
+        ratioPercentSum,
+        payments,
+        paymentSumWon,
+      };
+    }
+
+    // Pure Function 3: Live Clause Numbering & Cross-Reference Alignment
+    function computeContractClauses({ ndaOn, privacyOn }) {
+      let nextNum = 12;
+      const ndaNum = ndaOn ? nextNum++ : null;
+      const privacyNum = privacyOn ? nextNum++ : null;
+      const disputeNum = nextNum;
+
+      const list = [
+        {
+          num: 10,
+          title: "하자보수 및 무상 A/S",
+          isAdded: false,
+          isShifted: false,
+          tag: "",
+          bodyHtml:
+            "수행자는 최종 검수 완료일로부터 6개월간 계약 범위 내 계산·서식 오류를 무상 수정하며, 세부 기능 범위는 확정 견적서(v1.0) 기준을 따른다.",
+        },
+        {
+          num: 11,
+          title: "산출물 귀속 및 권리",
+          isAdded: false,
+          isShifted: ndaOn || privacyOn,
+          tag: ndaOn || privacyOn ? `참조 번호 자동 갱신 (→ 제${disputeNum}조)` : "",
+          bodyHtml: `대금 완납과 동시에 납품 산출물의 사용권은 발주자에게 귀속되며, 계약 해석에 관한 이견은 <span class="qc-xref-pill">제${disputeNum}조</span>의 절차에 따른다.`,
+        },
+      ];
+
+      if (ndaOn) {
+        list.push({
+          num: ndaNum,
+          title: "비밀유지",
+          isAdded: true,
+          isShifted: false,
+          tag: "선택 조항 추가됨",
+          bodyHtml:
+            "양 당사자는 본 계약 수행 과정에서 알게 된 상대방의 단가 기준, 거래처 정보, 영업 비밀을 상대방 서면 동의 없이 제3자에게 공개하거나 목적 외로 사용하지 아니한다.",
+        });
+      }
+
+      if (privacyOn) {
+        list.push({
+          num: privacyNum,
+          title: "개인정보 처리",
+          isAdded: true,
+          isShifted: false,
+          tag: "선택 조항 추가됨",
+          bodyHtml:
+            "수행자는 용역 수행을 위해 전달받은 담당자 연락처 등 개인정보를 위탁 목적 범위 내에서만 안전하게 처리하며, 계약 종료 및 납품 완료 시 지체 없이 파기한다.",
+        });
+      }
+
+      list.push({
+        num: disputeNum,
+        title: "분쟁 해결 및 준거법",
+        isAdded: false,
+        isShifted: ndaOn || privacyOn,
+        tag: ndaOn || privacyOn ? `제12조 → 제${disputeNum}조 자동 정렬` : "기본 마지막 조항",
+        bodyHtml: `본 계약에 명시되지 아니한 사항은 상호 협의하여 결정하며, 제1조부터 <span class="qc-xref-pill">제${disputeNum - 1}조</span>까지의 해석상 분쟁이 발생할 경우 대한민국 법령 및 관할 법원의 판단에 따른다.`,
+      });
+
+      return {
+        totalCount: disputeNum,
+        ndaNum,
+        privacyNum,
+        disputeNum,
+        clauses: list,
+      };
+    }
+
+    const SPARK_SVG_MINI = `<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1.5L9.55 6.45L14.5 8L9.55 9.55L8 14.5L6.45 9.55L1.5 8L6.45 6.45L8 1.5Z" fill="currentColor"/></svg>`;
+
+    let nextMessageSeq = 1;
+    function nextMsgId() {
+      return `qcm-${nextMessageSeq++}`;
+    }
+
+    const qcState = {
+      presetId: "facility",
+      step: 1, // 1 | 2 | 3
+      status: "draft", // draft | quote_confirmed | contract_ready | contract_mismatch | contract_issued
+      quoteConfirmed: false,
+      contractIssued: false,
+      mismatchActive: false,
+      ratioKey: "30-40-30",
+      clauses: {
+        nda: false,
+        privacy: false,
+      },
+      docPage: 1, // 1 | 2
+      mobileTab: "chat", // "chat" | "doc" (모바일 <=680px 전용 표시 탭, PC 무관)
+      docHasUnread: false, // 새 문서 생성/수정/차단/발행 시 true, 결과물 탭 진입 시 false
+      busy: false,
+      busyMode: "", // "s1" | "s2b" | ""
+      typingText: "",
+      composerMemoOpen: false,
+      messages: [],
+    };
+
+    const QC_SEND_ICON_SVG = `<svg class="qc-send-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 12.75V3.5M8 3.5L3.75 7.75M8 3.5L12.25 7.75" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    const QC_BUSY_SPINNER_HTML = `<svg class="qc-send-spinner" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-opacity="0.28" stroke-width="2.2"/><path d="M14 8a6 6 0 0 0-6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="qc-send-dots-static" aria-hidden="true">···</span>`;
+    const QC_ARTIFACT_ICON_OK_SVG = `<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.25 2h5.1l2.9 2.9v9.1A1.25 1.25 0 0 1 11 15.25H4.25A1.25 1.25 0 0 1 3 14V3.25A1.25 1.25 0 0 1 4.25 2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M5.75 9.5l1.6 1.6 3.15-3.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    const QC_ARTIFACT_ICON_BLUE_SVG = `<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.25 2h5.1l2.9 2.9v9.1A1.25 1.25 0 0 1 11 15.25H4.25A1.25 1.25 0 0 1 3 14V3.25A1.25 1.25 0 0 1 4.25 2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M9.25 2.25V5h2.75M5.5 8h5M5.5 10.75h3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>`;
+    const QC_ARTIFACT_ICON_DANGER_SVG = `<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v3.5M8 11h.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+
+    let qcAnimTimers = [];
+    let qcDraftTimers = [];
+    let qcNudgeTimers = [];
+    let sheetPulseTimer = null;
+    let qcDraftTargetText = "";
+    let qcDraftTypingActive = false;
+    let qcSendBtnIconMode = "ready";
+
+    function isQcReducedMotion() {
+      return Boolean(
+        window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      );
+    }
+
+    function scheduleQcTimer(fn, delayMs) {
+      const id = window.setTimeout(fn, delayMs);
+      qcAnimTimers.push(id);
+      return id;
+    }
+
+    // DOM Elements
+    const qcPresetChips = document.getElementById("qcPresetChips");
+    const qcMobilePresetSelect = document.getElementById("qcMobilePresetSelect");
+    const qcStepTabs = viewDemoQuoteContract.querySelectorAll("[data-qc-step]");
+    const qcAppShell = document.getElementById("qcAppShell");
+    const qcMobileModeBar = document.getElementById("qcMobileModeBar");
+    const btnQcMobileTabChat = document.getElementById("btnQcMobileTabChat");
+    const btnQcMobileTabDoc = document.getElementById("btnQcMobileTabDoc");
+    const qcMobileDocBadge = document.getElementById("qcMobileDocBadge");
+    const qcMobileDocDot = document.getElementById("qcMobileDocDot");
+
+    const qcChatStatusDot = document.getElementById("qcChatStatusDot");
+    const qcChatStatusLabel = document.getElementById("qcChatStatusLabel");
+    const btnQcNewChat = document.getElementById("btnQcNewChat");
+    const qcChatFeed = document.getElementById("qcChatFeed");
+    const qcChatComposer = document.getElementById("qcChatComposer");
+    const qcComposerMemo = document.getElementById("qcComposerMemo");
+    const qcComposerNudge = document.getElementById("qcComposerNudge");
+    const qcSuggestChipsWrap = document.getElementById("qcSuggestChipsWrap");
+    const qcSuggestChips = document.getElementById("qcSuggestChips");
+    const qcComposerShell = document.getElementById("qcComposerShell");
+    const qcComposerAttachRow = document.getElementById("qcComposerAttachRow");
+    const btnQcAttachMemo = document.getElementById("btnQcAttachMemo");
+    const qcComposerAttachName = document.getElementById("qcComposerAttachName");
+    const qcComposerAttachToggle = document.getElementById("qcComposerAttachToggle");
+    const qcComposerField = document.getElementById("qcComposerField");
+    const qcComposerText = document.getElementById("qcComposerText");
+    const qcComposerCaret = document.getElementById("qcComposerCaret");
+    const qcComposerPlaceholder = document.getElementById("qcComposerPlaceholder");
+    const btnQcSendPrimary = document.getElementById("btnQcSendPrimary");
+    const qcComposerLocked = document.getElementById("qcComposerLocked");
+    const btnQcLockedIssue = document.getElementById("btnQcLockedIssue");
+    const btnQcRestoreMatch = document.getElementById("btnQcRestoreMatch");
+    const qcComposerIssued = document.getElementById("qcComposerIssued");
+    const btnQcCycleNext = document.getElementById("btnQcCycleNext");
+
+    const qcStagePanel = document.getElementById("qcStagePanel");
+    const btnQcPage1 = document.getElementById("btnQcPage1");
+    const btnQcPage2 = document.getElementById("btnQcPage2");
+    const qcStageHint = document.getElementById("qcStageHint");
+    const qcStagePill = document.getElementById("qcStagePill");
+    const qcPaperSheet = document.getElementById("qcPaperSheet");
+    const qcPostSendConsult = document.getElementById("qcPostSendConsult");
+    const qcMobileDocBar = document.getElementById("qcMobileDocBar");
+    const printFullQuoteContract = document.getElementById("printFullQuoteContract");
+
+    const qcTourLayer = document.getElementById("qcTourLayer");
+    const qcTourClickShield = document.getElementById("qcTourClickShield");
+    const qcTourSpotlight = document.getElementById("qcTourSpotlight");
+    const qcTourCard = document.getElementById("qcTourCard");
+    const qcTourProgress = document.getElementById("qcTourProgress");
+    const qcTourTitle = document.getElementById("qcTourTitle");
+    const qcTourDesc = document.getElementById("qcTourDesc");
+    const qcTourDots = document.getElementById("qcTourDots");
+    const btnQcTourSkip = document.getElementById("btnQcTourSkip");
+    const btnQcTourNext = document.getElementById("btnQcTourNext");
+    const replayQcTourBtns = viewDemoQuoteContract.querySelectorAll("[data-replay-qc-tour]");
+
+    function clearQcDraftTimers() {
+      while (qcDraftTimers.length > 0) {
+        window.clearTimeout(qcDraftTimers.pop());
+      }
+      qcDraftTypingActive = false;
+      if (qcComposerCaret) {
+        qcComposerCaret.classList.remove("qc-caret--solid");
+      }
+    }
+
+    function clearQcNudgeState() {
+      while (qcNudgeTimers.length > 0) {
+        window.clearTimeout(qcNudgeTimers.pop());
+      }
+      if (qcComposerNudge) {
+        qcComposerNudge.hidden = true;
+      }
+      if (btnQcSendPrimary) {
+        btnQcSendPrimary.classList.remove("is-nudged");
+      }
+    }
+
+    cancelQcAnimations = function clearAllQcTimers() {
+      while (qcAnimTimers.length > 0) {
+        window.clearTimeout(qcAnimTimers.pop());
+      }
+      clearQcDraftTimers();
+      clearQcNudgeState();
+      if (sheetPulseTimer) {
+        window.clearTimeout(sheetPulseTimer);
+        sheetPulseTimer = null;
+      }
+      qcState.busy = false;
+      qcState.busyMode = "";
+      qcState.typingText = "";
+    };
+
+    function setSendBtnVisualMode(mode) {
+      if (!btnQcSendPrimary) return;
+      if (qcSendBtnIconMode !== mode) {
+        qcSendBtnIconMode = mode;
+        btnQcSendPrimary.innerHTML = mode === "busy" ? QC_BUSY_SPINNER_HTML : QC_SEND_ICON_SVG;
+      }
+    }
+
+    function startDraftTyping(fullText) {
+      if (!qcComposerText || !qcComposerCaret || !qcComposerPlaceholder) return;
+      clearQcDraftTimers();
+      qcDraftTargetText = fullText;
+      qcComposerPlaceholder.hidden = true;
+      qcComposerCaret.hidden = false;
+
+      if (!fullText || isQcReducedMotion()) {
+        qcComposerText.textContent = fullText;
+        qcComposerCaret.classList.remove("qc-caret--solid");
+        if (btnQcSendPrimary && !qcState.busy) {
+          btnQcSendPrimary.classList.add("qc-send-btn--ready");
+        }
+        return;
+      }
+
+      qcDraftTypingActive = true;
+      qcComposerText.textContent = "";
+      qcComposerCaret.classList.add("qc-caret--solid");
+      if (btnQcSendPrimary) {
+        btnQcSendPrimary.classList.remove("qc-send-btn--ready");
+      }
+
+      const len = fullText.length;
+      const stepSize = Math.max(1, Math.ceil(len / 18));
+      const totalTicks = Math.max(1, Math.ceil(len / stepSize));
+      const intervalMs = Math.max(16, Math.min(22, Math.round(315 / totalTicks)));
+
+      for (let tick = 1; tick <= totalTicks; tick += 1) {
+        const sliceEnd = Math.min(len, tick * stepSize);
+        const isLast = sliceEnd >= len || tick === totalTicks;
+        const timerId = scheduleQcTimer(() => {
+          if (!qcDraftTypingActive) return;
+          qcComposerText.textContent = fullText.slice(0, isLast ? len : sliceEnd);
+          if (isLast) {
+            qcDraftTypingActive = false;
+            qcComposerCaret.classList.remove("qc-caret--solid");
+            if (btnQcSendPrimary && !qcState.busy) {
+              btnQcSendPrimary.classList.add("qc-send-btn--ready");
+            }
+          }
+        }, tick * intervalMs);
+        qcDraftTimers.push(timerId);
+      }
+    }
+
+    function triggerComposerNudge() {
+      if (qcState.busy || !qcComposerShell || qcComposerShell.hidden || !btnQcSendPrimary) return;
+      clearQcNudgeState();
+
+      btnQcSendPrimary.classList.remove("is-nudged");
+      void btnQcSendPrimary.offsetWidth;
+      btnQcSendPrimary.classList.add("is-nudged");
+      btnQcSendPrimary.focus({ preventScroll: true });
+
+      const nudgeBtnTimer = scheduleQcTimer(() => {
+        if (btnQcSendPrimary) {
+          btnQcSendPrimary.classList.remove("is-nudged");
+        }
+      }, 420);
+      qcNudgeTimers.push(nudgeBtnTimer);
+
+      if (qcComposerNudge) {
+        qcComposerNudge.hidden = false;
+        const nudgeMsgTimer = scheduleQcTimer(() => {
+          if (qcComposerNudge) {
+            qcComposerNudge.hidden = true;
+          }
+        }, 1800);
+        qcNudgeTimers.push(nudgeMsgTimer);
+      }
+    }
+
+    function getActivePreset() {
+      return QC_PRESETS[qcState.presetId] || QC_PRESETS.facility;
+    }
+
+    function createWelcomeMessage() {
+      return {
+        id: nextMsgId(),
+        role: "ai",
+        text: "안녕하세요! 프로젝트 자료를 첨부하고 조건을 말씀해 주시면, 제가 내용을 정리하고 전용 검산 프로그램으로 1원 오차 없는 A4 견적서와 계약서를 만들어 드립니다.",
+      };
+    }
+
+    function applyPresetDefaults(presetId) {
+      cancelQcAnimations();
+      const preset = QC_PRESETS[presetId] || QC_PRESETS.facility;
+      qcState.presetId = preset.id;
+      qcState.step = 1;
+      qcState.status = "draft";
+      qcState.quoteConfirmed = false;
+      qcState.contractIssued = false;
+      qcState.mismatchActive = false;
+      qcState.ratioKey = preset.defaultRatio;
+      qcState.clauses = {
+        nda: false,
+        privacy: false,
+      };
+      qcState.docPage = 1;
+      qcState.mobileTab = "chat";
+      qcState.docHasUnread = false;
+      qcState.composerMemoOpen = false;
+      qcState.messages = [createWelcomeMessage()];
+      if (qcPaperSheet) {
+        qcPaperSheet.classList.remove("is-updated");
+      }
+    }
+
+    function scrollChatToBottom() {
+      if (!qcChatFeed) return;
+      requestAnimationFrame(() => {
+        if (window.innerWidth > 680) {
+          if (isQcReducedMotion()) {
+            qcChatFeed.scrollTop = qcChatFeed.scrollHeight;
+          } else {
+            qcChatFeed.scrollTo({ top: qcChatFeed.scrollHeight, behavior: "smooth" });
+          }
+          return;
+        }
+
+        if (qcState.mobileTab !== "chat") return;
+        const totalItems = qcChatFeed.children.length;
+        if (totalItems <= 1) {
+          if (qcAppShell && qcAppShell.getBoundingClientRect().top < 110) {
+            window.scrollTo({ top: 0, behavior: isQcReducedMotion() ? "auto" : "smooth" });
+          }
+          return;
+        }
+
+        const lastEl = qcChatFeed.lastElementChild;
+        if (!lastEl || !qcChatComposer) return;
+        const lastRect = lastEl.getBoundingClientRect();
+        const composerRect = qcChatComposer.getBoundingClientRect();
+        const safeBottom = (composerRect.height > 0 ? composerRect.top : window.innerHeight) - 14;
+        const delta = lastRect.bottom - safeBottom;
+        if (delta > 4) {
+          window.scrollBy({
+            top: delta,
+            behavior: isQcReducedMotion() ? "auto" : "smooth",
+          });
+        }
+      });
+    }
+
+    function triggerSheetUpdatePulse() {
+      if (!qcPaperSheet || isQcReducedMotion()) return;
+      qcPaperSheet.classList.remove("is-updated");
+      void qcPaperSheet.offsetWidth;
+      qcPaperSheet.classList.add("is-updated");
+      if (sheetPulseTimer) window.clearTimeout(sheetPulseTimer);
+      sheetPulseTimer = window.setTimeout(() => {
+        qcPaperSheet.classList.remove("is-updated");
+        sheetPulseTimer = null;
+      }, 340);
+    }
+
+    function buildQuotePage1Html(preset, calc) {
+      const recipientText = preset.recipient;
+      const projectText = preset.projectName;
+      const paymentItemsHtml = calc.payments
+        .map(
+          (p) =>
+            `<span class="qc-cond-pay-item"><strong>${escapeHtml(p.name)}(${p.percent}%)</strong> ${formatWon(p.amountWon)}원</span>`
+        )
+        .join("");
+
+      const rowsHtml = calc.phases
+        .map(
+          (ph, idx) => `
+          <tr>
+            <td class="qc-center">${idx + 1}</td>
+            <td class="qc-strong">${escapeHtml(ph.name)}</td>
+            <td>${escapeHtml(ph.summary)}</td>
+            <td class="qc-center">${formatEffort(ph.effort)}</td>
+            <td class="qc-num">${formatWon(ph.rateWon)}</td>
+            <td class="qc-num qc-strong">${formatWon(ph.amountWon)}</td>
+          </tr>`
+        )
+        .join("");
+
+      return `
+        <header class="qc-mast">
+          <span>소프트웨어 개발 견적서</span>
+          <span>버전 v1.0 · 예시 데이터</span>
+        </header>
+        <h2 class="qc-doc-title">견적서</h2>
+
+        <div class="qc-parties">
+          <dl class="qc-recipient-dl">
+            <div><dt>수신</dt><dd><strong>${escapeHtml(recipientText)}</strong><small>귀하</small></dd></div>
+            <div><dt>건명</dt><dd>${escapeHtml(projectText)}</dd></div>
+            <div><dt>견적일자</dt><dd><span class="faq-nowrap">${QC_SUPPLIER.issuedOn}</span> <small class="faq-nowrap">(유효 ${QC_SUPPLIER.validUntil})</small></dd></div>
+          </dl>
+          <div class="qc-supplier-box">
+            <strong class="qc-supplier-label">공급자</strong>
+            <dl class="qc-supplier-dl">
+              <div><dt>상호</dt><dd><strong>${escapeHtml(QC_SUPPLIER.name)}</strong></dd></div>
+              <div><dt>연락처</dt><dd>${escapeHtml(QC_SUPPLIER.phone)}</dd></div>
+            </dl>
+          </div>
+        </div>
+
+        <div class="qc-amount-bar">
+          <div class="qc-amount-label">
+            <strong>견적금액</strong>
+            <small class="faq-nowrap">공급가액 · 부가세 별도</small>
+          </div>
+          <div class="qc-amount-val">
+            <strong>${escapeHtml(calc.netInWords)}</strong>
+            <span>(₩${formatWon(calc.netWon)})</span>
+          </div>
+        </div>
+
+        <div>
+          <p class="qc-mobile-scroll-hint" aria-hidden="true">← 좌우로 밀어 전체 항목 확인 →</p>
+          <div class="qc-table-scroll qc-table-scroll--wide">
+            <table class="qc-table" aria-label="항목별 견적금액">
+              <thead>
+                <tr>
+                  <th class="qc-center">No.</th>
+                  <th>단계</th>
+                  <th>주요 작업 내용</th>
+                  <th class="qc-center">공수(MM)</th>
+                  <th class="qc-num">단가(원)</th>
+                  <th class="qc-num">금액(원)</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="3" class="qc-center">합계 (부가세 별도)</td>
+                  <td class="qc-center">${formatEffort(calc.totalEffort)}</td>
+                  <td></td>
+                  <td class="qc-num">${formatWon(calc.netWon)}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+
+        <div class="qc-tax-notes">
+          <span>단계별 세부 내역 및 일정은 2쪽 참조</span>
+          <span>부가세(${calc.vatPercent}%) ${formatWon(calc.vatWon)}원 · 부가세 포함 <strong>${formatWon(calc.grossWon)}원</strong></span>
+        </div>
+
+        <div class="qc-table-scroll">
+          <table class="qc-table qc-cond-table qc-table--compact" aria-label="견적 조건">
+            <tbody>
+              <tr><th scope="row">수행 기간</th><td>${escapeHtml(preset.duration)}</td></tr>
+              <tr>
+                <th scope="row">지급 조건</th>
+                <td>
+                  <div class="qc-cond-pay-list">
+                    <span class="qc-cond-vat-tag">부가세 별도</span>
+                    ${paymentItemsHtml}
+                  </div>
+                </td>
+              </tr>
+              <tr><th scope="row">입금 계좌</th><td>${escapeHtml(QC_SUPPLIER.bankAccount)}</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <footer class="qc-doc-foot">
+          <span>${escapeHtml(projectText)} 견적서</span>
+          <span>1 / 2쪽</span>
+        </footer>
+      `;
+    }
+
+    function buildQuotePage2Html(preset, calc) {
+      const projectText = preset.projectName;
+
+      const detailRowsHtml = calc.phases
+        .map((ph) => {
+          const isDev = ph.key === "dev";
+          const phaseHeadRow = `
+            <tr class="qc-phase-row ${isDev ? "qc-phase-row--dev" : ""}">
+              <td>${escapeHtml(ph.name)} 단계 소계</td>
+              <td>${escapeHtml(ph.summary)}</td>
+              <td class="qc-center">${formatEffort(ph.effort)}</td>
+              <td class="qc-num">${formatWon(ph.amountWon)}</td>
+            </tr>`;
+          const subRows = ph.tasks
+            .map(
+              (task) => `
+              <tr class="qc-sub-row">
+                <td class="qc-sub-task">${escapeHtml(ph.name)} 세부</td>
+                <td>${escapeHtml(task.name)}</td>
+                <td class="qc-center">${formatEffort(task.effort)}</td>
+                <td class="qc-num">${formatWon(task.amountWon)}</td>
+              </tr>`
+            )
+            .join("");
+          return phaseHeadRow + subRows;
+        })
+        .join("");
+
+      const scheduleRowsHtml = preset.schedule
+        .map(
+          (row) => `
+          <tr>
+            <td class="qc-center qc-strong">${escapeHtml(row.when)}</td>
+            <td class="qc-strong">${escapeHtml(row.item)}</td>
+            <td>${escapeHtml(row.output)}</td>
+            <td>${escapeHtml(row.check)}</td>
+          </tr>`
+        )
+        .join("");
+
+      return `
+        <header class="qc-mast">
+          <span>소프트웨어 개발 견적서 · 상세 안내</span>
+          <span>버전 v1.0 · 자동 페이지 정리</span>
+        </header>
+        <h2 class="qc-doc-title qc-doc-title--detail">상세 작업 내역 및 일정</h2>
+
+        <div class="qc-sec-head"><span class="qc-sec-num">1</span><span>개요 및 산정 기준</span></div>
+        <div class="qc-table-scroll">
+          <table class="qc-table qc-cond-table qc-table--compact" aria-label="개요">
+            <tbody>
+              <tr><th scope="row">구축 대상</th><td>${escapeHtml(preset.target)}</td></tr>
+              <tr><th scope="row">핵심 범위</th><td>${escapeHtml(preset.features)}</td></tr>
+              <tr><th scope="row">산정 기준</th><td>${escapeHtml(preset.basisNote)} · 총 ${formatEffort(calc.totalEffort)} MM</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="qc-sec-head"><span class="qc-sec-num">2</span><span>단계별 세부 내역</span></div>
+        <div>
+          <p class="qc-mobile-scroll-hint" aria-hidden="true">← 좌우로 밀어 전체 항목 확인 →</p>
+          <div class="qc-table-scroll qc-table-scroll--wide">
+            <table class="qc-table" aria-label="견적 상세 내역">
+              <thead>
+                <tr>
+                  <th>구분</th>
+                  <th>세부 작업 항목</th>
+                  <th class="qc-center">공수(MM)</th>
+                  <th class="qc-num">금액(원)</th>
+                </tr>
+              </thead>
+              <tbody>${detailRowsHtml}</tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="2" class="qc-center">합계 (부가세 별도 · 원 단위 검산 일치)</td>
+                  <td class="qc-center">${formatEffort(calc.totalEffort)}</td>
+                  <td class="qc-num">${formatWon(calc.netWon)}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+
+        <div class="qc-sec-head"><span class="qc-sec-num">3</span><span>진행 일정 및 완료 기준</span></div>
+        <div class="qc-table-scroll">
+          <table class="qc-table" aria-label="진행 일정표">
+            <thead>
+              <tr>
+                <th class="qc-center">시점</th>
+                <th>단계</th>
+                <th>공유·납품물</th>
+                <th>확인·완료 기준</th>
+              </tr>
+            </thead>
+            <tbody>${scheduleRowsHtml}</tbody>
+          </table>
+        </div>
+
+        <footer class="qc-doc-foot">
+          <span>${escapeHtml(projectText)} 견적서</span>
+          <span>2 / 2쪽</span>
+        </footer>
+      `;
+    }
+
+    function buildContractPage1Html(preset, calc, clauseInfo) {
+      const recipientText = preset.recipient;
+      const projectText = preset.projectName;
+      const isMismatch = qcState.mismatchActive;
+      const displayedNetWon = isMismatch ? Math.max(0, calc.netWon - 1) : calc.netWon;
+      const displayedWords = toKoreanWon(displayedNetWon);
+      const displayedGrossWon = displayedNetWon + calc.vatWon;
+
+      const paymentRowsHtml = calc.payments
+        .map((p, idx) => {
+          const isLastAndMismatch = isMismatch && idx === calc.payments.length - 1;
+          const shownAmt = isLastAndMismatch ? Math.max(0, p.amountWon - 1) : p.amountWon;
+          return `
+            <tr class="${isLastAndMismatch ? "qc-row-mismatch" : ""}">
+              <td class="qc-strong qc-pay-col-type">
+                <span>${escapeHtml(p.name)}</span>
+                <span class="qc-pay-timing-mobile">${escapeHtml(p.timing)}</span>
+              </td>
+              <td class="qc-pay-col-timing">${escapeHtml(p.timing)}</td>
+              <td class="qc-center qc-pay-col-pct">${p.percent}%</td>
+              <td class="qc-num qc-strong qc-pay-col-amt">${formatWon(shownAmt)}원</td>
+            </tr>`;
+        })
+        .join("");
+
+      return `
+        <header class="qc-mast">
+          <span>소프트웨어 개발 용역 계약서</span>
+          <span>참조 견적 v1.0 · 총 ${clauseInfo.totalCount}개 조항</span>
+        </header>
+        <h2 class="qc-doc-title qc-doc-title--contract">소프트웨어 개발 용역 계약서</h2>
+
+        <div class="qc-contract-parties">
+          <div>발주자</div>
+          <div>${escapeHtml(recipientText)}</div>
+          <div>수행자</div>
+          <div>${escapeHtml(QC_SUPPLIER.name)}</div>
+        </div>
+
+        <div class="qc-contract-summary">
+          <div class="qc-summary-row">
+            <div>용역 건명</div>
+            <div><strong>${escapeHtml(projectText)}</strong></div>
+          </div>
+          <div class="qc-summary-row">
+            <div>계약 기간</div>
+            <div>${escapeHtml(preset.duration)}</div>
+          </div>
+          <div class="qc-summary-row qc-summary-row--amount ${isMismatch ? "qc-row-mismatch" : ""}">
+            <div>계약 금액</div>
+            <div>
+              <strong>${escapeHtml(displayedWords)} (₩${formatWon(displayedNetWon)})</strong>
+              ${
+                isMismatch
+                  ? `<span class="qc-mismatch-badge">-1원 오차 감지 · 발행 차단</span>`
+                  : `<span class="qc-match-badge">확정 견적 v1.0 일치</span>`
+              }
+              <div style="margin-top: 2px; font-size: 0.73rem; color: ${isMismatch ? "#991b1b" : "var(--qc-doc-muted)"};">
+                ${
+                  isMismatch
+                    ? `확정 견적서(v1.0) 공급가액 ${formatWon(calc.netWon)}원 대비 AI 계약 초안에 -1원 오차가 감지되어 발행이 잠겼습니다.`
+                    : `공급가액 기준(부가세 별도) · 부가세(${calc.vatPercent}%) 포함 시 ${formatWon(displayedGrossWon)}원`
+                }
+              </div>
+            </div>
+          </div>
+          <div class="qc-summary-row">
+            <div>참조 견적서</div>
+            <div>견적서 v1.0 (${QC_SUPPLIER.issuedOn} 확정본 · 덮어쓰기 보호됨)</div>
+          </div>
+        </div>
+
+        <div class="qc-sec-head"><span class="qc-sec-num">1</span><span>대금 분할 지급 조건 (합계 ${calc.ratioPercentSum}%)</span></div>
+        <div class="qc-table-scroll qc-table-scroll--payment">
+          <table class="qc-table qc-table--payment" aria-label="계약 대금 지급표">
+            <thead>
+              <tr>
+                <th class="qc-pay-col-type">구분</th>
+                <th class="qc-pay-col-timing">지급 시점</th>
+                <th class="qc-center qc-pay-col-pct">비율</th>
+                <th class="qc-num qc-pay-col-amt">지급 금액<span class="qc-hide-mobile">(부가세 별도)</span></th>
+              </tr>
+            </thead>
+            <tbody>${paymentRowsHtml}</tbody>
+            <tfoot>
+              <tr class="${isMismatch ? "qc-row-mismatch" : ""}">
+                <td class="qc-pay-col-type">
+                  <span>합계</span>
+                  <span class="qc-pay-timing-mobile">${isMismatch ? "견적 대조 불일치 (-1원)" : "확정 견적 v1.0 일치"}</span>
+                </td>
+                <td class="qc-pay-col-timing">${isMismatch ? "견적 대조 불일치 (-1원)" : "확정 견적 v1.0과 1원 오차 없음"}</td>
+                <td class="qc-center qc-pay-col-pct">${calc.ratioPercentSum}%</td>
+                <td class="qc-num qc-pay-col-amt">${formatWon(displayedNetWon)}원</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="qc-clause-item">
+          <h3><span>제1조 ~ 제9조 (목적 · 범위 · 검수 · 지체상금 등 표준 조항)</span><span class="qc-clause-tag">표준 본문 포함</span></h3>
+          <p>발주자와 수행자는 참조 견적서(v1.0)에 명시된 범위와 일정에 따라 용역을 수행하며, 하자보수·특약 선택 조항 및 서명란은 2쪽에 이어진다.</p>
+        </div>
+
+        <footer class="qc-doc-foot">
+          <span>${escapeHtml(projectText)} 계약서</span>
+          <span>1 / 2쪽</span>
+        </footer>
+      `;
+    }
+
+    function buildContractPage2Html(preset, clauseInfo) {
+      const recipientText = preset.recipient;
+      const projectText = preset.projectName;
+      const isIssued = qcState.status === "contract_issued";
+
+      const clausesHtml = clauseInfo.clauses
+        .map(
+          (cl) => `
+          <article class="qc-clause-item ${cl.isAdded ? "is-added" : ""} ${cl.isShifted ? "is-shifted" : ""}">
+            <h3>
+              <span>제${cl.num}조 (${escapeHtml(cl.title)})</span>
+              ${cl.tag ? `<span class="qc-clause-tag">${escapeHtml(cl.tag)}</span>` : ""}
+            </h3>
+            <p>${cl.bodyHtml}</p>
+          </article>`
+        )
+        .join("");
+
+      return `
+        <header class="qc-mast">
+          <span>소프트웨어 개발 용역 계약서 · 주요 조항 및 서명</span>
+          <span>제1조~제${clauseInfo.totalCount}조 번호·참조 자동 정렬됨</span>
+        </header>
+
+        <div class="qc-clause-doc-list">
+          ${clausesHtml}
+        </div>
+
+        <p class="qc-sign-date">${QC_SUPPLIER.contractDate}</p>
+
+        <div class="qc-sign-grid" aria-label="계약 당사자 서명란">
+          <div class="qc-sign-col">
+            <div class="qc-sign-head">발주자</div>
+            <div class="qc-sign-body">
+              <span><strong>${escapeHtml(recipientText)}</strong></span>
+              <span class="qc-sign-stamp ${isIssued ? "qc-sign-stamp--issued" : ""}">${isIssued ? "서명 준비 완료" : "(서명 / 인)"}</span>
+            </div>
+          </div>
+          <div class="qc-sign-col">
+            <div class="qc-sign-head">수행자</div>
+            <div class="qc-sign-body">
+              <span><strong>${escapeHtml(QC_SUPPLIER.name)}</strong><br /><small style="color: var(--qc-doc-muted);">연락처 ${escapeHtml(QC_SUPPLIER.phone)}</small></span>
+              <span class="qc-sign-stamp ${isIssued ? "qc-sign-stamp--issued" : ""}">${isIssued ? "발행 인감 확인" : "(서명 / 인)"}</span>
+            </div>
+          </div>
+        </div>
+
+        <footer class="qc-doc-foot">
+          <span>${escapeHtml(projectText)} 계약서</span>
+          <span>2 / 2쪽</span>
+        </footer>
+      `;
+    }
+
+    function renderPresetBar() {
+      if (!qcPresetChips || !qcMobilePresetSelect) return;
+      qcPresetChips.innerHTML = "";
+      qcMobilePresetSelect.innerHTML = "";
+
+      QC_PRESET_ORDER.forEach((id) => {
+        const preset = QC_PRESETS[id];
+        const isActive = id === qcState.presetId;
+        const dotClass =
+          isActive && qcState.contractIssued
+            ? "q-dot--sent"
+            : isActive && qcState.quoteConfirmed
+              ? "q-dot--stored"
+              : "q-dot--pending";
+        const stateLabel =
+          isActive && qcState.contractIssued
+            ? "발행 완료"
+            : isActive && qcState.quoteConfirmed
+              ? "견적 확정"
+              : preset.chipAmount;
+        const stateClass =
+          isActive && qcState.contractIssued
+            ? "q-state--sent"
+            : isActive && qcState.quoteConfirmed
+              ? "q-state--stored"
+              : "";
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "queue-chip";
+        btn.dataset.qcPreset = id;
+        btn.setAttribute("aria-pressed", String(isActive));
+        btn.innerHTML = `
+          <span class="q-dot ${dotClass}" aria-hidden="true"></span>
+          <span>${escapeHtml(preset.chipName)}</span>
+          <span class="q-state ${stateClass}">${escapeHtml(stateLabel)}</span>
+        `;
+        btn.addEventListener("click", () => {
+          applyPresetDefaults(id);
+          renderQcAll({ scrollFeed: true });
+        });
+        qcPresetChips.appendChild(btn);
+
+        const opt = document.createElement("option");
+        opt.value = id;
+        opt.textContent = `${preset.chipName} · ${preset.chipAmount}`;
+        opt.selected = isActive;
+        qcMobilePresetSelect.appendChild(opt);
+      });
+    }
+
+    function renderStepper() {
+      qcStepTabs.forEach((tab) => {
+        const s = Number(tab.dataset.qcStep);
+        const isCurrent = s === qcState.step;
+        const isDone =
+          (s === 1 && qcState.quoteConfirmed) ||
+          (s === 2 && (qcState.step === 3 || qcState.contractIssued)) ||
+          (s === 3 && qcState.contractIssued);
+
+        tab.setAttribute("aria-current", isCurrent ? "step" : "false");
+        tab.classList.toggle("is-done", !isCurrent && isDone);
+        tab.disabled = qcState.busy || (s > 1 && !qcState.quoteConfirmed);
+
+        const numEl = tab.querySelector(".step-num");
+        if (numEl) {
+          numEl.textContent = !isCurrent && isDone ? "✓" : String(s);
+        }
+      });
+    }
+
+    function renderChatHeader() {
+      if (!qcChatStatusDot || !qcChatStatusLabel) return;
+      if (qcState.busy) {
+        qcChatStatusDot.className = "qc-status-dot qc-status-dot--busy";
+        qcChatStatusLabel.textContent = "검산 중...";
+      } else if (qcState.status === "contract_mismatch") {
+        qcChatStatusDot.className = "qc-status-dot qc-status-dot--danger";
+        qcChatStatusLabel.textContent = "1원 오차 차단";
+      } else if (
+        qcState.status === "quote_confirmed" ||
+        qcState.status === "contract_issued" ||
+        qcState.quoteConfirmed
+      ) {
+        qcChatStatusDot.className = "qc-status-dot qc-status-dot--ok";
+        qcChatStatusLabel.textContent =
+          qcState.step === 1 && !qcState.quoteConfirmed ? "대화 준비됨" : "검산 완료";
+      } else {
+        qcChatStatusDot.className = "qc-status-dot qc-status-dot--ok";
+        qcChatStatusLabel.textContent = "대화 준비됨";
+      }
+    }
+
+    function buildArtifactCardHtml(artifact) {
+      if (!artifact) return "";
+      const tone =
+        artifact.tone === "ok" || artifact.tone === "danger" ? artifact.tone : "blue";
+      const iconSvg =
+        tone === "ok"
+          ? QC_ARTIFACT_ICON_OK_SVG
+          : tone === "danger"
+            ? QC_ARTIFACT_ICON_DANGER_SVG
+            : QC_ARTIFACT_ICON_BLUE_SVG;
+      const page = artifact.page === 2 ? 2 : 1;
+      const docKind = artifact.docKind === "contract" ? "contract" : "quote";
+
+      return `
+        <button
+          type="button"
+          class="qc-artifact-card qc-artifact-card--${tone}"
+          data-qc-open-doc="${page}"
+          data-qc-doc-kind="${docKind}"
+        >
+          <span class="qc-artifact-icon" aria-hidden="true">${iconSvg}</span>
+          <span class="qc-artifact-body">
+            <strong class="qc-artifact-title">${escapeHtml(artifact.title || "")}</strong>
+            <span class="qc-artifact-meta">${escapeHtml(artifact.meta || "")}</span>
+          </span>
+          <span class="qc-artifact-cta">${escapeHtml(artifact.ctaLabel || "결과물 보기 →")}</span>
+        </button>`;
+    }
+
+    function renderChatFeed() {
+      if (!qcChatFeed) return;
+
+      const itemsHtml = qcState.messages
+        .map((msg) => {
+          if (msg.role === "user") {
+            const attachHtml = msg.attachFile
+              ? `
+                <button type="button" class="qc-attach-chip" data-toggle-memo="${escapeHtml(msg.id)}" aria-expanded="${String(Boolean(msg.memoExpanded))}">
+                  <span>📎 ${escapeHtml(msg.attachFile)}</span>
+                  <span>${msg.memoExpanded ? "접기" : "보기"}</span>
+                </button>
+                <div class="qc-attach-preview" ${msg.memoExpanded ? "" : "hidden"}>
+                  ${(msg.attachLines || []).map((ln) => `<div>${escapeHtml(ln)}</div>`).join("")}
+                </div>`
+              : "";
+            return `
+              <div class="qc-msg qc-msg--user" data-msg-id="${escapeHtml(msg.id)}">
+                <div class="qc-bubble qc-bubble--user">
+                  ${attachHtml}
+                  <p>${escapeHtml(msg.text)}</p>
+                </div>
+              </div>`;
+          }
+
+          if (msg.role === "alert") {
+            const artifactHtml = msg.artifact ? buildArtifactCardHtml(msg.artifact) : "";
+            return `
+              <div class="qc-msg qc-msg--alert" data-msg-id="${escapeHtml(msg.id)}">
+                <span class="qc-ai-badge qc-ai-badge--alert" aria-hidden="true">!</span>
+                <div class="qc-bubble qc-bubble--alert">
+                  <strong class="qc-alert-title">전용 프로그램이 계약서 발행을 차단했습니다</strong>
+                  <div class="qc-alert-diff">
+                    <div class="qc-alert-diff-row">
+                      <span>확정 견적 (v1.0)</span>
+                      <strong>${formatWon(msg.quoteWon)}원</strong>
+                    </div>
+                    <div class="qc-alert-diff-row qc-alert-diff-row--err">
+                      <span>AI 계약 초안</span>
+                      <strong>${formatWon(msg.draftWon)}원 (-1원 오차)</strong>
+                    </div>
+                  </div>
+                  <p class="qc-alert-desc">AI가 실수로 1원 다르게 적어도, 금액을 맞추기 전까지 전용 검산 프로그램이 발행을 자동으로 잠급니다.</p>
+                  ${artifactHtml}
+                </div>
+              </div>`;
+          }
+
+          // role === "ai"
+          const verifyHtml = msg.verifyLabel
+            ? `<span class="qc-verify-pill qc-verify-pill--${msg.verifyTone === "blue" ? "blue" : "ok"}">${escapeHtml(msg.verifyLabel)}</span>`
+            : "";
+          const printHtml = msg.showPrintBtn
+            ? `<button type="button" class="btn btn-soft-blue btn-sm qc-inline-print-btn" data-qc-action="print">A4 인쇄 · PDF 저장</button>`
+            : "";
+          const artifactHtml = msg.artifact ? buildArtifactCardHtml(msg.artifact) : "";
+
+          return `
+            <div class="qc-msg qc-msg--ai" data-msg-id="${escapeHtml(msg.id)}">
+              <span class="qc-ai-badge">${SPARK_SVG_MINI}</span>
+              <div class="qc-bubble qc-bubble--ai">
+                <p>${escapeHtml(msg.text)}</p>
+                ${verifyHtml}
+                ${printHtml}
+                ${artifactHtml}
+              </div>
+            </div>`;
+        })
+        .join("");
+
+      const typingHtml = qcState.busy
+        ? `
+          <div class="qc-msg qc-msg--typing">
+            <span class="qc-ai-badge">${SPARK_SVG_MINI}</span>
+            <div class="qc-bubble qc-bubble--ai">
+              <span class="qc-typing-row">
+                <span class="qc-typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span>${escapeHtml(qcState.typingText || "전용 프로그램으로 검산 중...")}</span>
+              </span>
+            </div>
+          </div>`
+        : "";
+
+      qcChatFeed.innerHTML = itemsHtml + typingHtml;
+    }
+
+    function renderChatComposer(preset, calc, clauseInfo, { animateDraft = false } = {}) {
+      if (!qcSuggestChips || !qcComposerShell || !btnQcSendPrimary || !qcComposerLocked || !qcComposerIssued) {
+        return;
+      }
+
+      // Mobile & desktop keep natural chat-above / A4-below order in all steps (no app-shell--step2 swap!)
+      if (qcAppShell) {
+        qcAppShell.classList.remove("app-shell--step2");
+      }
+
+      const isS0 = !qcState.busy && qcState.step === 1 && !qcState.quoteConfirmed;
+
+      // Composer pre-send memo preview (S0 only)
+      const showComposerMemo = isS0 && qcState.composerMemoOpen;
+      if (qcComposerMemo) {
+        qcComposerMemo.hidden = !showComposerMemo;
+        if (showComposerMemo) {
+          qcComposerMemo.innerHTML = `
+            <strong>📎 ${escapeHtml(preset.sourceFile)} (가상 첨부 메모)</strong>
+            ${preset.sourceLines.map((ln) => `<p>${escapeHtml(ln)}</p>`).join("")}
+          `;
+        }
+      }
+
+      // Top row: Contextual quick suggestion chips (.qc-suggest-chips)
+      // S0, busy (S1/S2b), and S4 keep suggestion chips empty/hidden per v4 SSOT
+      if (qcState.busy || isS0 || qcState.status === "contract_mismatch") {
+        qcSuggestChips.innerHTML = "";
+        qcSuggestChips.hidden = true;
+      } else if (qcState.step === 1 && qcState.quoteConfirmed) {
+        qcSuggestChips.hidden = false;
+        qcSuggestChips.innerHTML = `
+          <button type="button" class="qc-suggest-chip" data-qc-action="print">견적서 인쇄</button>`;
+      } else if (qcState.step === 2) {
+        qcSuggestChips.hidden = false;
+        const ratioChipsHtml = ["30-40-30", "50-50", "33-34-33"]
+          .map((rk) => {
+            const def = QC_RATIOS[rk];
+            const active = qcState.ratioKey === rk;
+            return `<button type="button" class="qc-suggest-chip" data-qc-ratio="${rk}" aria-pressed="${String(active)}">${escapeHtml(def.orderLabel)}</button>`;
+          })
+          .join("");
+        qcSuggestChips.innerHTML =
+          ratioChipsHtml +
+          `<button type="button" class="qc-suggest-chip" data-qc-action="print">견적서 인쇄</button>`;
+      } else {
+        // S3 (contract_ready) or S5 (contract_issued — Non-Dead-End, NEVER disabled!)
+        qcSuggestChips.hidden = false;
+        const isSettled = qcState.status === "contract_issued";
+        const settledCls = isSettled ? " is-settled" : "";
+        const ndaLabel = qcState.clauses.nda
+          ? `✓ 비밀유지 제${clauseInfo.ndaNum}조`
+          : "비밀유지 조항 추가";
+        const privLabel = qcState.clauses.privacy
+          ? `✓ 개인정보 제${clauseInfo.privacyNum}조`
+          : "개인정보 조항 추가";
+        const printChipHtml = isSettled
+          ? `<button type="button" class="qc-suggest-chip" data-qc-action="print">계약서 인쇄</button>`
+          : "";
+
+        qcSuggestChips.innerHTML = `
+          <button type="button" class="qc-suggest-chip qc-chip--guard${settledCls}" data-qc-action="trigger-mismatch">1원 다르게 적으면?</button>
+          <button type="button" class="qc-suggest-chip${settledCls}" data-qc-clause="nda" aria-pressed="${String(qcState.clauses.nda)}">${escapeHtml(ndaLabel)}</button>
+          <button type="button" class="qc-suggest-chip${settledCls}" data-qc-clause="privacy" aria-pressed="${String(qcState.clauses.privacy)}">${escapeHtml(privLabel)}</button>
+          ${printChipHtml}`;
+      }
+
+      syncSuggestChipsFade();
+      requestAnimationFrame(syncSuggestChipsFade);
+
+      // [Mode B] S4 1-Won Mismatch Locked Composer Bar (Single Primary Restore CTA)
+      if (!qcState.busy && qcState.step === 3 && qcState.status === "contract_mismatch") {
+        clearQcDraftTimers();
+        clearQcNudgeState();
+        qcComposerShell.hidden = true;
+        qcComposerIssued.hidden = true;
+        qcComposerLocked.hidden = false;
+        if (btnQcLockedIssue) btnQcLockedIssue.disabled = true;
+        return;
+      }
+
+      // [Mode C] S5 Issued Composer Bar (Non-Dead-End 2-Action Bar)
+      if (!qcState.busy && qcState.step === 3 && qcState.status === "contract_issued") {
+        clearQcDraftTimers();
+        clearQcNudgeState();
+        qcComposerShell.hidden = true;
+        qcComposerLocked.hidden = true;
+        qcComposerIssued.hidden = false;
+        return;
+      }
+
+      // [Mode A] Default Real Chat Input Shell (S0, S1/S2b busy, S1 confirmed, S2, S3)
+      qcComposerLocked.hidden = true;
+      qcComposerIssued.hidden = true;
+      qcComposerShell.hidden = false;
+      if (btnQcLockedIssue) btnQcLockedIssue.disabled = true;
+
+      if (qcState.busy) {
+        clearQcDraftTimers();
+        clearQcNudgeState();
+        if (qcComposerAttachRow) qcComposerAttachRow.hidden = true;
+        qcComposerShell.classList.remove("has-attach");
+        if (qcComposerText) qcComposerText.textContent = "";
+        if (qcComposerCaret) {
+          qcComposerCaret.hidden = true;
+          qcComposerCaret.classList.remove("qc-caret--solid");
+        }
+        if (qcComposerPlaceholder) qcComposerPlaceholder.hidden = false;
+        btnQcSendPrimary.disabled = true;
+        btnQcSendPrimary.classList.remove("qc-send-btn--ready", "is-nudged");
+        btnQcSendPrimary.setAttribute("aria-label", "AI 검산 진행 중");
+        btnQcSendPrimary.setAttribute("title", "AI 검산 진행 중");
+        setSendBtnVisualMode("busy");
+        return;
+      }
+
+      // Active Mode A (S0, S1 confirmed, S2, S3)
+      if (qcComposerAttachRow) {
+        qcComposerAttachRow.hidden = !isS0;
+      }
+      qcComposerShell.classList.toggle("has-attach", isS0);
+      if (isS0) {
+        if (qcComposerAttachName) qcComposerAttachName.textContent = preset.sourceFile;
+        if (qcComposerAttachToggle) {
+          qcComposerAttachToggle.textContent = qcState.composerMemoOpen ? "닫기" : "미리보기";
+        }
+        if (btnQcAttachMemo) {
+          btnQcAttachMemo.setAttribute("aria-expanded", String(qcState.composerMemoOpen));
+        }
+      }
+
+      let draftText = "";
+      let sendLabel = "메시지 전송";
+      if (isS0) {
+        draftText = `이 자료로 ${calc.ratioDef.shortCode} 조건 견적서 만들어줘`;
+        sendLabel = "견적서 작성 지시 전송";
+      } else if (qcState.step === 1 && qcState.quoteConfirmed) {
+        draftText = "확정 견적서(v1.0) 조건 확인으로 이동해줘";
+        sendLabel = "견적 조건 확인으로 이동";
+      } else if (qcState.step === 2) {
+        draftText = "확정 견적서(v1.0) 기준으로 계약서 만들어줘";
+        sendLabel = "계약서 작성 지시 전송";
+      } else {
+        draftText = "검산 완료된 계약서 최종 발행해줘";
+        sendLabel = "계약서 최종 발행 지시 전송";
+      }
+
+      btnQcSendPrimary.disabled = false;
+      btnQcSendPrimary.setAttribute("aria-label", sendLabel);
+      btnQcSendPrimary.setAttribute("title", sendLabel);
+      setSendBtnVisualMode("ready");
+
+      if (qcComposerPlaceholder) qcComposerPlaceholder.hidden = true;
+      if (qcComposerCaret) qcComposerCaret.hidden = false;
+
+      if (animateDraft && !isS0) {
+        startDraftTyping(draftText);
+      } else if (qcDraftTypingActive && qcDraftTargetText === draftText) {
+        // Let ongoing typing finish undisturbed
+      } else {
+        clearQcDraftTimers();
+        qcDraftTargetText = draftText;
+        if (qcComposerText) qcComposerText.textContent = draftText;
+        if (qcComposerCaret) qcComposerCaret.classList.remove("qc-caret--solid");
+        btnQcSendPrimary.classList.add("qc-send-btn--ready");
+      }
+    }
+
+    function renderStageAndPrint(preset, calc, clauseInfo) {
+      const inContract = !qcState.busy && qcState.step === 3;
+
+      btnQcPage1.textContent = inContract ? "1p 계약 요약·지급표" : "1p 요약 표지";
+      btnQcPage2.textContent = inContract ? "2p 주요 조항·서명란" : "2p 세부 내역·일정";
+      btnQcPage1.setAttribute("aria-pressed", String(qcState.docPage === 1));
+      btnQcPage2.setAttribute("aria-pressed", String(qcState.docPage === 2));
+
+      if (qcState.busy) {
+        qcStageHint.hidden = true;
+        qcStagePill.hidden = false;
+        qcStagePill.className = "step2-saved-pill qc-stage-pill qc-stage-pill--blue";
+        qcStagePill.textContent =
+          qcState.busyMode === "s1" ? "프로그램 원 단위 검산 중..." : "견적 v1.0 대조 중...";
+      } else if (qcState.step === 1) {
+        qcStageHint.hidden = false;
+        qcStageHint.textContent = qcState.quoteConfirmed
+          ? "견적 v1.0 확정본 미리보기"
+          : "AI 대화 대기 · 초안 미리보기";
+        qcStagePill.hidden = true;
+      } else if (qcState.step === 2) {
+        qcStageHint.hidden = true;
+        qcStagePill.hidden = false;
+        qcStagePill.className = "step2-saved-pill qc-stage-pill qc-stage-pill--ok";
+        qcStagePill.textContent = "견적서 v1.0 확정됨";
+      } else if (qcState.status === "contract_mismatch") {
+        qcStageHint.hidden = true;
+        qcStagePill.hidden = false;
+        qcStagePill.className = "step2-saved-pill qc-stage-pill qc-stage-pill--danger";
+        qcStagePill.textContent = "1원 불일치 · 발행 잠김";
+      } else if (qcState.status === "contract_issued") {
+        qcStageHint.hidden = true;
+        qcStagePill.hidden = false;
+        qcStagePill.className = "step2-saved-pill qc-stage-pill qc-stage-pill--ok";
+        qcStagePill.textContent = "계약서 v1.0 발행 완료";
+      } else {
+        qcStageHint.hidden = true;
+        qcStagePill.hidden = false;
+        qcStagePill.className = "step2-saved-pill qc-stage-pill qc-stage-pill--blue";
+        qcStagePill.textContent = "견적 v1.0 대조 일치";
+      }
+
+      if (!inContract) {
+        qcPaperSheet.innerHTML =
+          qcState.docPage === 1
+            ? buildQuotePage1Html(preset, calc)
+            : buildQuotePage2Html(preset, calc);
+      } else {
+        qcPaperSheet.innerHTML =
+          qcState.docPage === 1
+            ? buildContractPage1Html(preset, calc, clauseInfo)
+            : buildContractPage2Html(preset, clauseInfo);
+      }
+
+      if (qcPostSendConsult) {
+        const showConsult = !qcState.busy && qcState.step === 3 && qcState.status === "contract_issued";
+        qcPostSendConsult.hidden = !showConsult;
+      }
+
+      // Render 2-page print container for @media print
+      if (printFullQuoteContract) {
+        const p1 = inContract
+          ? buildContractPage1Html(preset, calc, clauseInfo)
+          : buildQuotePage1Html(preset, calc);
+        const p2 = inContract
+          ? buildContractPage2Html(preset, clauseInfo)
+          : buildQuotePage2Html(preset, calc);
+        printFullQuoteContract.innerHTML = `
+          <div class="qc-print-page"><div class="paper-sheet qc-paper-sheet">${p1}</div></div>
+          <div class="qc-print-page"><div class="paper-sheet qc-paper-sheet">${p2}</div></div>
+        `;
+      }
+    }
+
+    function syncSuggestChipsFade() {
+      if (!qcSuggestChipsWrap || !qcSuggestChips) return;
+      const isHidden = qcSuggestChips.hidden || qcSuggestChips.children.length === 0;
+      qcSuggestChipsWrap.hidden = isHidden;
+      if (isHidden || window.innerWidth > 680) {
+        qcSuggestChipsWrap.classList.remove("has-right-fade");
+        return;
+      }
+      const hasMoreRight =
+        qcSuggestChips.scrollWidth - qcSuggestChips.clientWidth - qcSuggestChips.scrollLeft > 4;
+      qcSuggestChipsWrap.classList.toggle("has-right-fade", hasMoreRight);
+    }
+
+    function renderMobileModeBar() {
+      const tab = qcState.mobileTab === "doc" ? "doc" : "chat";
+      if (qcAppShell) {
+        qcAppShell.setAttribute("data-mobile-tab", tab);
+      }
+      if (btnQcMobileTabChat) {
+        btnQcMobileTabChat.setAttribute("aria-selected", String(tab === "chat"));
+      }
+      if (btnQcMobileTabDoc) {
+        btnQcMobileTabDoc.setAttribute("aria-selected", String(tab === "doc"));
+      }
+
+      let badgeText = "초안";
+      let badgeTone = "neutral";
+      let showDot = false;
+      let dangerDot = false;
+
+      if (qcState.busy) {
+        badgeText = "검산 중";
+        badgeTone = "blue";
+      } else if (!qcState.quoteConfirmed) {
+        badgeText = "초안";
+        badgeTone = "neutral";
+      } else if (qcState.step <= 2) {
+        badgeText = "견적 v1.0";
+        badgeTone = "ok";
+        showDot = qcState.docHasUnread;
+      } else if (qcState.status === "contract_mismatch") {
+        badgeText = "차단됨";
+        badgeTone = "danger";
+        showDot = qcState.docHasUnread;
+        dangerDot = true;
+      } else if (qcState.status === "contract_issued") {
+        badgeText = "발행 완료";
+        badgeTone = "ok";
+        showDot = qcState.docHasUnread;
+      } else {
+        badgeText = "계약 v1.0";
+        badgeTone = "blue";
+        showDot = qcState.docHasUnread;
+      }
+
+      if (qcMobileDocBadge) {
+        qcMobileDocBadge.textContent = badgeText;
+        qcMobileDocBadge.className = `qc-mode-badge qc-mode-badge--${badgeTone}`;
+      }
+
+      if (qcMobileDocDot) {
+        qcMobileDocDot.hidden = !showDot;
+        qcMobileDocDot.classList.toggle("qc-mode-dot--danger", Boolean(showDot && dangerDot));
+      }
+    }
+
+    function renderMobileDocBar() {
+      if (!qcMobileDocBar) return;
+
+      qcMobileDocBar.classList.remove("is-split-main-left", "is-split-main-right");
+
+      if (qcState.busy) {
+        qcMobileDocBar.innerHTML = `
+          <button type="button" class="btn btn-soft qc-doc-bar-btn" data-qc-docbar-action="go-chat">← AI 대화로 돌아가기 (검산 중...)</button>`;
+        return;
+      }
+
+      if (qcState.step === 1 && !qcState.quoteConfirmed) {
+        qcMobileDocBar.innerHTML = `
+          <button type="button" class="btn btn-blue qc-doc-bar-btn" data-qc-docbar-action="go-chat">← AI 대화에서 견적서 요청하기</button>`;
+        return;
+      }
+
+      if (qcState.step === 1 && qcState.quoteConfirmed) {
+        qcMobileDocBar.innerHTML = `
+          <button type="button" class="btn btn-blue qc-doc-bar-btn" data-qc-docbar-action="go-chat">← 대화에서 견적 조건 확인하기</button>`;
+        return;
+      }
+
+      if (qcState.step === 2) {
+        qcMobileDocBar.classList.add("is-split-main-left");
+        qcMobileDocBar.innerHTML = `
+          <button type="button" class="btn btn-blue qc-doc-bar-btn" data-qc-docbar-action="go-chat">← 대화에서 계약서 요청하기</button>
+          <button type="button" class="btn btn-soft qc-doc-bar-btn" data-qc-docbar-action="print">인쇄 · PDF</button>`;
+        return;
+      }
+
+      if (qcState.status === "contract_mismatch") {
+        qcMobileDocBar.classList.add("is-split-main-right");
+        qcMobileDocBar.innerHTML = `
+          <button type="button" class="btn btn-soft qc-doc-bar-btn" data-qc-docbar-action="go-chat">← 대화 보기</button>
+          <button type="button" class="btn btn-blue qc-doc-bar-btn" id="btnQcDocBarRestore" data-qc-docbar-action="restore-match">견적서 기준으로 맞추기</button>`;
+        return;
+      }
+
+      if (qcState.status === "contract_issued") {
+        qcMobileDocBar.classList.add("is-split-main-right");
+        qcMobileDocBar.innerHTML = `
+          <button type="button" class="btn btn-soft qc-doc-bar-btn" data-qc-docbar-action="go-chat">← 대화 보기</button>
+          <button type="button" class="btn btn-blue qc-doc-bar-btn" data-qc-docbar-action="print">A4 인쇄 · PDF 저장</button>`;
+        return;
+      }
+
+      qcMobileDocBar.innerHTML = `
+        <button type="button" class="btn btn-blue qc-doc-bar-btn" data-qc-docbar-action="go-chat">← 대화에서 조항·발행 계속하기</button>`;
+    }
+
+    function setMobileTab(nextTab, { docPage = null, docKind = null, scrollTop = true } = {}) {
+      if (nextTab !== "chat" && nextTab !== "doc") return;
+
+      if (!qcState.busy) {
+        if (docKind === "quote" && qcState.quoteConfirmed) {
+          qcState.step = 2;
+          qcState.status = "quote_confirmed";
+        } else if (docKind === "contract" && qcState.quoteConfirmed) {
+          qcState.step = 3;
+          qcState.status = qcState.mismatchActive
+            ? "contract_mismatch"
+            : qcState.contractIssued
+              ? "contract_issued"
+              : "contract_ready";
+        }
+
+        if (docPage === 1 || docPage === 2) {
+          qcState.docPage = docPage;
+        }
+      }
+
+      qcState.mobileTab = nextTab;
+      if (nextTab === "doc") {
+        qcState.docHasUnread = false;
+      }
+
+      renderQcAll({
+        pulseSheet: nextTab === "doc",
+        scrollFeed: nextTab === "chat",
+      });
+
+      if (window.innerWidth <= 680 && nextTab === "doc" && scrollTop && qcAppShell) {
+        requestAnimationFrame(() => {
+          const barHeight = qcMobileModeBar ? qcMobileModeBar.getBoundingClientRect().height : 54;
+          const stickyBottom = 56 + barHeight;
+          const shellRect = qcAppShell.getBoundingClientRect();
+          if (shellRect.top < stickyBottom - 8 || shellRect.top > window.innerHeight * 0.55) {
+            const targetY = Math.max(0, window.scrollY + shellRect.top - stickyBottom - 8);
+            window.scrollTo({
+              top: targetY,
+              behavior: isQcReducedMotion() ? "auto" : "smooth",
+            });
+          }
+        });
+      }
+    }
+
+    function renderQcAll({ scrollFeed = false, pulseSheet = false, animateDraft = false } = {}) {
+      const preset = getActivePreset();
+      const calc = computeQuoteContractMath(preset, qcState.ratioKey, 10);
+      const clauseInfo = computeContractClauses({
+        ndaOn: qcState.clauses.nda,
+        privacyOn: qcState.clauses.privacy,
+      });
+
+      renderPresetBar();
+      renderStepper();
+      renderMobileModeBar();
+      renderChatHeader();
+      renderChatFeed();
+      renderChatComposer(preset, calc, clauseInfo, { animateDraft });
+      renderStageAndPrint(preset, calc, clauseInfo);
+      renderMobileDocBar();
+
+      if (scrollFeed) {
+        scrollChatToBottom();
+      }
+      if (pulseSheet) {
+        triggerSheetUpdatePulse();
+      }
+    }
+
+    function finalizeStep1ToStep2() {
+      cancelQcAnimations();
+      const preset = getActivePreset();
+      const calc = computeQuoteContractMath(preset, qcState.ratioKey, 10);
+      qcState.quoteConfirmed = true;
+      qcState.step = 2;
+      qcState.status = "quote_confirmed";
+      qcState.docPage = 1;
+      if (qcState.mobileTab === "chat") {
+        qcState.docHasUnread = true;
+      }
+      qcState.messages.push({
+        id: nextMsgId(),
+        role: "ai",
+        text: `첨부하신 ${preset.sourceDesc}를 정리해 A4 2쪽 견적서(v1.0)를 완성했습니다. 공급가액은 ${formatWon(calc.netWon)}원(${calc.netInWords}), 부가세 포함 ${formatWon(calc.grossWon)}원입니다.`,
+        verifyLabel: "✓ 전용 프로그램 검산 통과 · 1원 오차 없음",
+        verifyTone: "ok",
+        artifact: {
+          tone: "ok",
+          title: "견적서 v1.0 생성됨",
+          meta: `${formatWon(calc.netWon)}원 (부가세 포함 ${formatWon(calc.grossWon)}원)`,
+          ctaLabel: "결과물 보기 →",
+          docKind: "quote",
+          page: 1,
+        },
+      });
+      renderQcAll({ scrollFeed: true, pulseSheet: true, animateDraft: true });
+    }
+
+    function handleConfirmQuote() {
+      if (qcState.busy) return;
+      if (qcTourIndex !== -1) closeQcTour(true, false);
+
+      if (qcState.quoteConfirmed) {
+        qcState.step = 2;
+        qcState.status = "quote_confirmed";
+        qcState.docPage = 1;
+        renderQcAll({ pulseSheet: true, animateDraft: true });
+        return;
+      }
+
+      const preset = getActivePreset();
+      const calc = computeQuoteContractMath(preset, qcState.ratioKey, 10);
+      qcState.composerMemoOpen = false;
+      qcState.messages.push({
+        id: nextMsgId(),
+        role: "user",
+        text: `이 자료로 ${calc.ratioDef.shortCode} 조건 견적서 만들어줘`,
+        attachFile: preset.sourceFile,
+        attachLines: preset.sourceLines,
+        memoExpanded: false,
+      });
+
+      if (isQcReducedMotion()) {
+        finalizeStep1ToStep2();
+        return;
+      }
+
+      cancelQcAnimations();
+      qcState.busy = true;
+      qcState.busyMode = "s1";
+      qcState.typingText = "첨부 자료 읽고 전용 프로그램으로 검산 중...";
+      renderQcAll({ scrollFeed: true });
+
+      scheduleQcTimer(() => {
+        qcState.typingText = "원 단위 반올림·한글 금액·A4 2쪽 확인 중...";
+        renderChatFeed();
+        scrollChatToBottom();
+      }, 400);
+
+      scheduleQcTimer(() => {
+        finalizeStep1ToStep2();
+      }, 800);
+    }
+
+    function handleRatioChipClick(nextRatioKey) {
+      if (qcState.busy || !QC_RATIOS[nextRatioKey]) return;
+      qcState.ratioKey = nextRatioKey;
+      qcState.contractIssued = false;
+      qcState.mismatchActive = false;
+      qcState.docPage = 1;
+
+      const preset = getActivePreset();
+      const calc = computeQuoteContractMath(preset, qcState.ratioKey, 10);
+      const breakdown = calc.payments
+        .map((p) => `${p.name} ${formatWon(p.amountWon)}원`)
+        .join(", ");
+
+      qcState.messages.push({
+        id: nextMsgId(),
+        role: "user",
+        text: `지급 조건을 ${calc.ratioDef.shortPct}로 바꿔줘`,
+      });
+      if (qcState.mobileTab === "chat") {
+        qcState.docHasUnread = true;
+      }
+      qcState.messages.push({
+        id: nextMsgId(),
+        role: "ai",
+        text: `${breakdown}으로 다시 검산해 오른쪽 견적서에 반영했습니다.`,
+        verifyLabel: "✓ 분할 지급 합계 100% · 1원 오차 없음",
+        verifyTone: "ok",
+        artifact: {
+          tone: "blue",
+          title: `견적서 v1.0 · ${calc.ratioDef.shortPct} 반영`,
+          meta: "분할 지급 합계 100% · 1원 오차 없음",
+          ctaLabel: "결과물 보기 →",
+          docKind: "quote",
+          page: 1,
+        },
+      });
+
+      renderQcAll({ scrollFeed: true, pulseSheet: true });
+    }
+
+    function finalizeStep2ToStep3() {
+      cancelQcAnimations();
+      const preset = getActivePreset();
+      const calc = computeQuoteContractMath(preset, qcState.ratioKey, 10);
+      const clauseInfo = computeContractClauses({
+        ndaOn: qcState.clauses.nda,
+        privacyOn: qcState.clauses.privacy,
+      });
+      qcState.step = 3;
+      qcState.mismatchActive = false;
+      qcState.status = qcState.contractIssued ? "contract_issued" : "contract_ready";
+      qcState.docPage = 1;
+      if (qcState.mobileTab === "chat") {
+        qcState.docHasUnread = true;
+      }
+      qcState.messages.push({
+        id: nextMsgId(),
+        role: "ai",
+        text: `확정 견적서(v1.0) 기준으로 A4 2쪽 계약서를 만들었습니다. 공급가액 ${formatWon(calc.netWon)}원과 지급 비율 합계 ${calc.ratioPercentSum}%가 1원 단위까지 일치합니다.`,
+        verifyLabel: "✓ 확정 견적 v1.0 대조 일치",
+        verifyTone: "blue",
+        artifact: {
+          tone: "blue",
+          title: "용역 계약서 v1.0 생성됨",
+          meta: `총 ${clauseInfo.totalCount}개 조항 · 견적 v1.0 대조 일치`,
+          ctaLabel: "결과물 보기 →",
+          docKind: "contract",
+          page: 1,
+        },
+      });
+      renderQcAll({ scrollFeed: true, pulseSheet: true, animateDraft: !qcState.contractIssued });
+    }
+
+    function handleGoContract() {
+      if (qcState.busy || !qcState.quoteConfirmed) return;
+
+      qcState.messages.push({
+        id: nextMsgId(),
+        role: "user",
+        text: "확정 견적서(v1.0) 기준으로 계약서 만들어줘",
+      });
+
+      if (isQcReducedMotion()) {
+        finalizeStep2ToStep3();
+        return;
+      }
+
+      cancelQcAnimations();
+      qcState.busy = true;
+      qcState.busyMode = "s2b";
+      qcState.typingText = "확정 견적서 v1.0 금액·지급 조건 대조 중...";
+      renderQcAll({ scrollFeed: true });
+
+      scheduleQcTimer(() => {
+        qcState.typingText = "표준 계약 조항·서명란 A4 2쪽 서식 정리 중...";
+        renderChatFeed();
+        scrollChatToBottom();
+      }, 275);
+
+      scheduleQcTimer(() => {
+        finalizeStep2ToStep3();
+      }, 550);
+    }
+
+    function cycleNextPreset() {
+      const idx = QC_PRESET_ORDER.indexOf(qcState.presetId);
+      const nextId = QC_PRESET_ORDER[(idx + 1) % QC_PRESET_ORDER.length];
+      applyPresetDefaults(nextId);
+      renderQcAll({ scrollFeed: true, pulseSheet: true });
+    }
+
+    function handleIssueOrCycleContract() {
+      if (qcState.busy || qcState.status === "contract_mismatch") return;
+      if (qcState.status === "contract_issued") {
+        cycleNextPreset();
+        return;
+      }
+      cancelQcAnimations();
+      if (qcComposerText) qcComposerText.textContent = "";
+      const clauseInfo = computeContractClauses({
+        ndaOn: qcState.clauses.nda,
+        privacyOn: qcState.clauses.privacy,
+      });
+      qcState.contractIssued = true;
+      qcState.status = "contract_issued";
+      if (qcState.mobileTab === "chat") {
+        qcState.docHasUnread = true;
+      }
+      qcState.messages.push({
+        id: nextMsgId(),
+        role: "user",
+        text: "검산 완료된 계약서 최종 발행해줘",
+      });
+      qcState.messages.push({
+        id: nextMsgId(),
+        role: "ai",
+        text: `계약서(v1.0) 발행을 완료했습니다. 총 ${clauseInfo.totalCount}개 조항과 서명란을 정리했고, 아래 추천 칩으로 다른 조항이나 1원 차단을 다시 시험해 보실 수 있습니다.`,
+        verifyLabel: "✓ 계약서 v1.0 발행 완료",
+        verifyTone: "ok",
+        showPrintBtn: true,
+        artifact: {
+          tone: "ok",
+          title: "견적서·계약서 발행 완료",
+          meta: `총 ${clauseInfo.totalCount}개 조항 · A4 2쪽 PDF 준비`,
+          ctaLabel: "결과물 · 인쇄 →",
+          docKind: "contract",
+          page: 1,
+        },
+      });
+      renderQcAll({ scrollFeed: true, pulseSheet: true });
+      if (
+        window.innerWidth > 680 &&
+        window.innerWidth <= 960 &&
+        qcPostSendConsult &&
+        !qcPostSendConsult.hidden
+      ) {
+        requestAnimationFrame(() => {
+          const behavior = isQcReducedMotion() ? "auto" : "smooth";
+          qcPostSendConsult.scrollIntoView({ behavior, block: "nearest" });
+        });
+      }
+    }
+
+    function triggerMismatchDemo() {
+      if (qcState.busy) return;
+      const preset = getActivePreset();
+      const calc = computeQuoteContractMath(preset, qcState.ratioKey, 10);
+      const draftWon = Math.max(0, calc.netWon - 1);
+      qcState.step = 3;
+      qcState.mismatchActive = true;
+      qcState.contractIssued = false;
+      qcState.status = "contract_mismatch";
+      qcState.docPage = 1; // Force focus on Contract Page 1 amount row
+      if (qcState.mobileTab === "chat") {
+        qcState.docHasUnread = true;
+      }
+      qcState.messages.push({
+        id: nextMsgId(),
+        role: "user",
+        text: "AI가 계약서 금액을 1원 다르게 적으면 어떻게 막혀?",
+      });
+      qcState.messages.push({
+        id: nextMsgId(),
+        role: "alert",
+        quoteWon: calc.netWon,
+        draftWon,
+        artifact: {
+          tone: "danger",
+          title: "계약서 1원 불일치 차단",
+          meta: `AI 초안 ${formatWon(draftWon)}원 (-1원 오차)`,
+          ctaLabel: "오류 위치 보기 →",
+          docKind: "contract",
+          page: 1,
+        },
+      });
+      renderQcAll({ scrollFeed: true, pulseSheet: true });
+    }
+
+    function restoreMatchFromQuote() {
+      if (qcState.busy) return;
+      const preset = getActivePreset();
+      const calc = computeQuoteContractMath(preset, qcState.ratioKey, 10);
+      qcState.mismatchActive = false;
+      qcState.contractIssued = false;
+      qcState.status = "contract_ready";
+      qcState.docPage = 1;
+      if (qcState.mobileTab === "chat") {
+        qcState.docHasUnread = true;
+      } else {
+        qcState.docHasUnread = false;
+      }
+      qcState.messages.push({
+        id: nextMsgId(),
+        role: "user",
+        text: "확정 견적서 기준으로 금액 맞춰줘",
+      });
+      qcState.messages.push({
+        id: nextMsgId(),
+        role: "ai",
+        text: `확정 견적서(v1.0) 기준 ${formatWon(calc.netWon)}원으로 복구해 대조 일치를 다시 확인했습니다.`,
+        verifyLabel: "✓ 확정 견적 v1.0 대조 일치 복구됨",
+        verifyTone: "ok",
+        artifact: {
+          tone: "ok",
+          title: "계약서 v1.0 대조 일치 복구",
+          meta: `확정 견적 기준 ${formatWon(calc.netWon)}원 일치`,
+          ctaLabel: "결과물 보기 →",
+          docKind: "contract",
+          page: 1,
+        },
+      });
+      renderQcAll({ scrollFeed: true, pulseSheet: true, animateDraft: true });
+    }
+
+    function handleClauseToggle(clauseKey) {
+      if (qcState.busy || (clauseKey !== "nda" && clauseKey !== "privacy")) return;
+      const wasIssued = qcState.status === "contract_issued";
+      qcState.clauses[clauseKey] = !qcState.clauses[clauseKey];
+      // Non-Dead-End: if already issued, toggling a clause transitions back to contract_ready on 2p so user can inspect & re-issue!
+      if (wasIssued) {
+        qcState.contractIssued = false;
+        qcState.status = "contract_ready";
+      }
+      const clauseInfo = computeContractClauses({
+        ndaOn: qcState.clauses.nda,
+        privacyOn: qcState.clauses.privacy,
+      });
+      const isOn = qcState.clauses[clauseKey];
+      const clauseTitle = clauseKey === "nda" ? "비밀유지" : "개인정보 처리";
+      const addedNum = clauseKey === "nda" ? clauseInfo.ndaNum : clauseInfo.privacyNum;
+      if (qcState.mobileTab === "chat") {
+        qcState.docHasUnread = true;
+      }
+
+      qcState.messages.push({
+        id: nextMsgId(),
+        role: "user",
+        text: isOn ? `${clauseTitle} 조항도 넣어줘` : `${clauseTitle} 조항은 빼줘`,
+      });
+      qcState.messages.push({
+        id: nextMsgId(),
+        role: "ai",
+        text: isOn
+          ? `2쪽에 제${addedNum}조(${clauseTitle})를 추가하고 뒤쪽 조항 번호(총 ${clauseInfo.totalCount}개)와 참조를 자동으로 맞췄습니다.`
+          : `${clauseTitle} 조항을 제외하고 전체 조항 번호(총 ${clauseInfo.totalCount}개)와 참조를 자동으로 다시 정렬했습니다.`,
+        verifyLabel: `✓ 제1조~제${clauseInfo.totalCount}조 번호·참조 자동 정렬`,
+        verifyTone: "blue",
+        artifact: {
+          tone: "blue",
+          title: "계약서 2쪽 · 조항 번호 재정렬",
+          meta: `제1조~제${clauseInfo.totalCount}조 자동 정렬 완료`,
+          ctaLabel: "2쪽 조항 보기 →",
+          docKind: "contract",
+          page: 2,
+        },
+      });
+
+      if (!qcState.mismatchActive) {
+        qcState.docPage = 2;
+      }
+      renderQcAll({ scrollFeed: true, pulseSheet: true, animateDraft: wasIssued });
+    }
+
+    // Event Listeners
+    if (qcMobilePresetSelect) {
+      qcMobilePresetSelect.addEventListener("change", (e) => {
+        applyPresetDefaults(e.target.value);
+        renderQcAll({ scrollFeed: true });
+      });
+    }
+
+    if (btnQcNewChat) {
+      btnQcNewChat.addEventListener("click", () => {
+        applyPresetDefaults(qcState.presetId);
+        renderQcAll({ scrollFeed: true });
+      });
+    }
+
+    qcStepTabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        if (qcState.busy) return;
+        const targetStep = Number(tab.dataset.qcStep);
+        if (targetStep > 1 && !qcState.quoteConfirmed) return;
+
+        qcState.step = targetStep;
+        if (targetStep === 1) {
+          qcState.docPage = 1;
+        } else if (targetStep === 2) {
+          qcState.status = "quote_confirmed";
+          qcState.docPage = 1;
+        } else if (targetStep === 3) {
+          qcState.status = qcState.mismatchActive
+            ? "contract_mismatch"
+            : qcState.contractIssued
+              ? "contract_issued"
+              : "contract_ready";
+          qcState.docPage = 1;
+        }
+        renderQcAll();
+      });
+    });
+
+    if (btnQcMobileTabChat) {
+      btnQcMobileTabChat.addEventListener("click", () => {
+        setMobileTab("chat");
+      });
+    }
+
+    if (btnQcMobileTabDoc) {
+      btnQcMobileTabDoc.addEventListener("click", () => {
+        setMobileTab("doc");
+      });
+    }
+
+    if (qcMobileModeBar) {
+      qcMobileModeBar.addEventListener("keydown", (e) => {
+        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+        const targetTab = e.target.closest("[data-qc-mobile-tab]");
+        if (!targetTab) return;
+        e.preventDefault();
+        const next = qcState.mobileTab === "chat" ? "doc" : "chat";
+        setMobileTab(next);
+        const nextBtn = next === "doc" ? btnQcMobileTabDoc : btnQcMobileTabChat;
+        if (nextBtn) nextBtn.focus({ preventScroll: true });
+      });
+    }
+
+    if (qcMobileDocBar) {
+      qcMobileDocBar.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-qc-docbar-action]");
+        if (!btn) return;
+        const act = btn.dataset.qcDocbarAction;
+        if (act === "go-chat") {
+          setMobileTab("chat");
+        } else if (act === "restore-match") {
+          restoreMatchFromQuote();
+        } else if (act === "print") {
+          window.print();
+        }
+      });
+    }
+
+    if (qcChatFeed) {
+      qcChatFeed.addEventListener("click", (e) => {
+        const artifactBtn = e.target.closest("[data-qc-open-doc]");
+        if (artifactBtn) {
+          if (qcState.busy) return;
+          const rawPage = Number.parseInt(artifactBtn.dataset.qcOpenDoc, 10);
+          const docPage = rawPage === 2 ? 2 : 1;
+          const docKind = artifactBtn.dataset.qcDocKind || null;
+          setMobileTab("doc", { docPage, docKind, scrollTop: true });
+          return;
+        }
+
+        const memoBtn = e.target.closest("[data-toggle-memo]");
+        if (memoBtn) {
+          const msgId = memoBtn.dataset.toggleMemo;
+          const msg = qcState.messages.find((m) => m.id === msgId);
+          if (msg) {
+            msg.memoExpanded = !msg.memoExpanded;
+            renderChatFeed();
+          }
+          return;
+        }
+
+        const actionBtn = e.target.closest("[data-qc-action]");
+        if (!actionBtn) return;
+        const act = actionBtn.dataset.qcAction;
+        if (act === "print") {
+          window.print();
+        }
+      });
+    }
+
+    function toggleComposerMemoPreview() {
+      if (qcState.busy) return;
+      qcState.composerMemoOpen = !qcState.composerMemoOpen;
+      const preset = getActivePreset();
+      const calc = computeQuoteContractMath(preset, qcState.ratioKey, 10);
+      const clauseInfo = computeContractClauses({
+        ndaOn: qcState.clauses.nda,
+        privacyOn: qcState.clauses.privacy,
+      });
+      renderChatComposer(preset, calc, clauseInfo);
+    }
+
+    if (btnQcAttachMemo) {
+      btnQcAttachMemo.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleComposerMemoPreview();
+      });
+    }
+
+    if (qcComposerField) {
+      qcComposerField.addEventListener("click", () => {
+        triggerComposerNudge();
+      });
+    }
+
+    if (qcSuggestChips) {
+      qcSuggestChips.addEventListener("scroll", syncSuggestChipsFade, { passive: true });
+      qcSuggestChips.addEventListener("click", (e) => {
+        const chip = e.target.closest("button");
+        if (!chip || qcState.busy) return;
+
+        if (chip.dataset.qcRatio) {
+          handleRatioChipClick(chip.dataset.qcRatio);
+          return;
+        }
+
+        if (chip.dataset.qcClause) {
+          handleClauseToggle(chip.dataset.qcClause);
+          return;
+        }
+
+        const act = chip.dataset.qcAction;
+        if (act === "toggle-composer-memo") {
+          toggleComposerMemoPreview();
+        } else if (act === "trigger-mismatch") {
+          triggerMismatchDemo();
+        } else if (act === "print") {
+          window.print();
+        }
+      });
+    }
+
+    if (btnQcSendPrimary) {
+      btnQcSendPrimary.addEventListener("click", () => {
+        if (qcState.busy) return;
+        if (qcState.step === 1) {
+          handleConfirmQuote();
+        } else if (qcState.step === 2) {
+          handleGoContract();
+        } else {
+          handleIssueOrCycleContract();
+        }
+      });
+    }
+
+    if (btnQcRestoreMatch) {
+      btnQcRestoreMatch.addEventListener("click", restoreMatchFromQuote);
+    }
+
+    if (btnQcCycleNext) {
+      btnQcCycleNext.addEventListener("click", cycleNextPreset);
+    }
+
+    if (btnQcPage1) {
+      btnQcPage1.addEventListener("click", () => {
+        qcState.docPage = 1;
+        renderQcAll();
+      });
+    }
+    if (btnQcPage2) {
+      btnQcPage2.addEventListener("click", () => {
+        qcState.docPage = 2;
+        renderQcAll();
+      });
+    }
+
+    // 2-Step Interactive Spotlight Tour (#qcTourLayer, Manual Click Only)
+    const QC_TOUR_SESSION_KEY = "gox2_qc_tour_done_v3";
+    let qcTourPrevFocusEl = null;
+
+    const QC_TOUR_STEPS = [
+      {
+        getTarget: () =>
+          window.innerWidth <= 680 ? qcChatComposer : qcComposerShell || qcChatComposer,
+        getTitle: () => "1단계: AI 문서 비서에게 자료를 보내 대화로 지시해 보세요",
+        getDesc: () =>
+          "직접 타자를 칠 필요 없이, 채팅 입력창에 준비된 내용을 보고 오른쪽 파란 전송 버튼(↑)만 누르면 1:1 대화처럼 견적서와 계약서 작성이 이어집니다.",
+        nextLabel: "다음",
+      },
+      {
+        getTarget: () => {
+          if (window.innerWidth <= 680) {
+            if (btnQcMobileTabDoc) {
+              const r = btnQcMobileTabDoc.getBoundingClientRect();
+              if (r.width > 0 && r.height > 0) return btnQcMobileTabDoc;
+            }
+            return qcMobileModeBar || qcAppShell;
+          }
+          return qcStagePanel;
+        },
+        getTitle: () =>
+          window.innerWidth <= 680
+            ? "2단계: 완성된 A4 문서는 상단 '결과물 (A4)' 탭에서 확인하세요"
+            : "2단계: 대화할 때마다 오른쪽 A4 문서가 실시간 검산됩니다",
+        getDesc: () =>
+          window.innerWidth <= 680
+            ? "대화할 때마다 답변 아래 결과물 카드가 생기고, 상단 '결과물 (A4)' 탭을 누르면 지급 비율 변경·1원 오차 차단·조항 번호 정렬이 반영된 A4 문서를 크게 확인할 수 있습니다."
+            : "지급 비율 변경, AI 1원 오차 발행 차단, 선택 조항 번호 자동 정렬까지 전용 프로그램이 A4 서식에 맞춰 바로 반영하는 과정을 확인해 보세요.",
+        nextLabel: "시작하기",
+      },
+    ];
+
+    isQcTourDone = function checkQcTourDone() {
+      try {
+        return sessionStorage.getItem(QC_TOUR_SESSION_KEY) === "1";
+      } catch {
+        return false;
+      }
+    };
+
+    function markQcTourDone() {
+      try {
+        sessionStorage.setItem(QC_TOUR_SESSION_KEY, "1");
+      } catch {
+        // Ignore storage limits
+      }
+    }
+
+    function positionQcTourStep() {
+      if (qcTourIndex < 0 || !qcTourLayer || qcTourLayer.hidden) return;
+      const stepDef = QC_TOUR_STEPS[qcTourIndex];
+      if (!stepDef) return;
+
+      qcTourTitle.textContent = stepDef.getTitle();
+      qcTourDesc.textContent = stepDef.getDesc();
+
+      let target = stepDef.getTarget();
+      if (!target) return;
+
+      let rect = target.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) {
+        const fallbackEl =
+          window.innerWidth <= 680 ? qcMobileModeBar || qcAppShell : qcStagePanel || qcAppShell;
+        if (fallbackEl) {
+          target = fallbackEl;
+          rect = target.getBoundingClientRect();
+        }
+      }
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const pad = 8;
+      const spotTop = Math.max(8, rect.top - pad);
+      const spotLeft = Math.max(8, rect.left - pad);
+      const spotWidth = Math.min(window.innerWidth - 16, rect.width + pad * 2);
+      const spotHeight = Math.min(window.innerHeight - 16, rect.height + pad * 2);
+
+      qcTourSpotlight.style.top = `${spotTop}px`;
+      qcTourSpotlight.style.left = `${spotLeft}px`;
+      qcTourSpotlight.style.width = `${spotWidth}px`;
+      qcTourSpotlight.style.height = `${spotHeight}px`;
+
+      const cardRect = qcTourCard.getBoundingClientRect();
+      const cardW = cardRect.width || Math.min(360, window.innerWidth - 32);
+      const cardH = cardRect.height || 205;
+      const gap = 14;
+      const margin = 16;
+
+      let cardTop;
+      let cardLeft;
+
+      if (window.innerWidth > 960 && qcTourIndex === 0) {
+        cardLeft = spotLeft + spotWidth + gap;
+        cardTop = Math.max(margin, spotTop - cardH + spotHeight);
+      } else if (window.innerWidth > 960 && qcTourIndex === 1) {
+        cardLeft = Math.max(margin, spotLeft - cardW - gap);
+        cardTop = spotTop + 20;
+      } else {
+        const spaceBelow = window.innerHeight - (spotTop + spotHeight);
+        if (spaceBelow >= cardH + gap + margin) {
+          cardTop = spotTop + spotHeight + gap;
+        } else if (spotTop >= cardH + gap + margin) {
+          cardTop = spotTop - cardH - gap;
+        } else {
+          cardTop = margin + 62;
+        }
+        cardLeft = spotLeft;
+      }
+
+      cardTop = Math.max(margin, Math.min(cardTop, window.innerHeight - cardH - margin));
+      cardLeft = Math.max(margin, Math.min(cardLeft, window.innerWidth - cardW - margin));
+
+      qcTourCard.style.top = `${cardTop}px`;
+      qcTourCard.style.left = `${cardLeft}px`;
+    }
+
+    function renderQcTourStep(idx) {
+      if (!qcTourLayer) return;
+      qcTourIndex = idx;
+      const stepDef = QC_TOUR_STEPS[idx];
+      if (!stepDef) {
+        closeQcTour(true);
+        return;
+      }
+
+      qcTourProgress.textContent = `${idx + 1} / ${QC_TOUR_STEPS.length}`;
+      qcTourTitle.textContent = stepDef.getTitle();
+      qcTourDesc.textContent = stepDef.getDesc();
+      btnQcTourNext.textContent = stepDef.nextLabel;
+
+      if (qcTourDots) {
+        [...qcTourDots.children].forEach((dot, i) => {
+          dot.classList.toggle("is-active", i === idx);
+        });
+      }
+
+      qcTourLayer.hidden = false;
+      const target = stepDef.getTarget();
+      const isFixedMobileComposer = window.innerWidth <= 680 && target === qcChatComposer;
+      if (target && !isFixedMobileComposer) {
+        const r = target.getBoundingClientRect();
+        const minTop = window.innerWidth <= 680 ? 54 : 64;
+        if (r.top < minTop || r.bottom > window.innerHeight - 24) {
+          target.scrollIntoView({ behavior: "instant", block: "center" });
+        }
+      }
+
+      requestAnimationFrame(() => {
+        positionQcTourStep();
+        if (btnQcTourNext) btnQcTourNext.focus({ preventScroll: true });
+      });
+    }
+
+    startQcTour = function openQcTour() {
+      if (!viewDemoQuoteContract || viewDemoQuoteContract.hidden) return;
+      cancelQcAnimations();
+      if (qcTourIndex === -1 && document.activeElement instanceof HTMLElement) {
+        qcTourPrevFocusEl = document.activeElement;
+      }
+      if (qcState.step !== 1 || qcState.quoteConfirmed) {
+        applyPresetDefaults(qcState.presetId);
+      }
+      if (window.innerWidth <= 680) {
+        qcState.mobileTab = "chat";
+        qcState.docHasUnread = false;
+      }
+      renderQcAll();
+      renderQcTourStep(0);
+    };
+
+    closeQcTour = function dismissQcTour(persist = true, restoreFocus = true) {
+      const wasOpen = qcTourIndex !== -1 || (qcTourLayer && !qcTourLayer.hidden);
+      qcTourIndex = -1;
+      if (qcTourLayer) qcTourLayer.hidden = true;
+      if (persist) markQcTourDone();
+      if (wasOpen && restoreFocus) {
+        const visibleReplay = [...replayQcTourBtns].find(
+          (el) => el.isConnected && el.offsetParent !== null
+        );
+        const fallback =
+          (qcTourPrevFocusEl &&
+          qcTourPrevFocusEl.isConnected &&
+          qcTourPrevFocusEl.offsetParent !== null
+            ? qcTourPrevFocusEl
+            : visibleReplay) || qcHeading;
+        if (fallback && typeof fallback.focus === "function") {
+          fallback.focus({ preventScroll: true });
+        }
+      }
+      qcTourPrevFocusEl = null;
+    };
+
+    if (btnQcTourNext) {
+      btnQcTourNext.addEventListener("click", () => {
+        if (qcTourIndex + 1 < QC_TOUR_STEPS.length) {
+          renderQcTourStep(qcTourIndex + 1);
+        } else {
+          closeQcTour(true);
+        }
+      });
+    }
+
+    if (btnQcTourSkip) {
+      btnQcTourSkip.addEventListener("click", () => closeQcTour(true));
+    }
+
+    if (qcTourClickShield) {
+      qcTourClickShield.addEventListener("click", () => closeQcTour(true));
+    }
+
+    replayQcTourBtns.forEach((btn) => {
+      btn.addEventListener("click", () => startQcTour());
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (qcTourIndex === -1 || !qcTourLayer || qcTourLayer.hidden) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeQcTour(true);
+      } else if (e.key === "Tab") {
+        const focusables = [btnQcTourSkip, btnQcTourNext].filter(
+          (el) => el && !el.disabled && el.offsetParent !== null
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus({ preventScroll: true });
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus({ preventScroll: true });
+        } else if (!qcTourCard.contains(document.activeElement)) {
+          e.preventDefault();
+          first.focus({ preventScroll: true });
+        }
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      positionQcTourStep();
+      syncSuggestChipsFade();
+    });
+    window.addEventListener("scroll", positionQcTourStep, { passive: true });
+
+    applyPresetDefaults("facility");
+    renderQcAll();
+  }
+
+  initQuoteContractDemo();
 
   applyRoute(false);
 })();

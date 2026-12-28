@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>견적서·계약서 자동 발행 구축 사례 | Gox2Maker</title>
+  <meta name="description" content="상담 메모와 단가 자료를 AI에게 넘기고 말로 지시하면 항목과 공수를 정리하고, 전용 프로그램이 원 단위 자동 검산, A4 PDF 정리, 견적·계약 1원 불일치 차단, 조항 번호 자동 정렬까지 하나로 묶어 제작한 사례입니다." />
+  <link rel="canonical" href="https://gox2maker.github.io/cases/quote-contract-automation/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://gox2maker.github.io/cases/quote-contract-automation/" />
+  <meta property="og:title" content="견적서·계약서 자동 발행 구축 사례 | Gox2Maker" />
+  <meta property="og:description" content="상담 자료 전달과 AI 지시로 항목을 정리하고, 전용 프로그램이 원 단위 반올림과 한글 금액 검산, A4 견적서 PDF, AI 1원 오차 차단, 선택 조항 번호 자동 정렬을 수행하는 화면과 제작 비용을 확인해 보세요." />
+  <meta property="og:image" content="https://gox2maker.github.io/assets/og-showcase.png?v=20261217-10" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="견적서·계약서 자동 발행 구축 사례 | Gox2Maker" />
+  <meta name="twitter:description" content="상담 자료 전달과 AI 지시로 항목을 정리하고, 전용 프로그램이 원 단위 반올림과 한글 금액 검산, A4 견적서 PDF, AI 1원 오차 차단, 선택 조항 번호 자동 정렬을 수행하는 화면과 제작 비용을 확인해 보세요." />
+  <meta name="twitter:image" content="https://gox2maker.github.io/assets/og-showcase.png?v=20261217-10" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23191f28'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='14' fill='%23ffffff'%3EG2%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="../../styles.css?v=20261224-10" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">본문 바로가기</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="../../#catalog" class="brand" aria-label="Gox2Maker 홈">
+        Gox2<span>Maker</span>
+      </a>
+
+      <nav class="top-nav" aria-label="주요 메뉴">
+        <a href="../../#catalog">데모</a>
+        <a href="../" aria-current="page">
+          <span class="nav-label-full">구축 사례</span>
+          <span class="nav-label-short">사례</span>
+        </a>
+        <a href="../../pricing/">비용·진행</a>
+      </nav>
+
+      <a href="https://soomgo.com/profile/users/14540453" target="_blank" rel="noopener noreferrer" class="header-ext" aria-label="숨고 프로필 새 탭에서 열기">
+        <span class="header-ext-full">숨고 프로필</span>
+        <span class="header-ext-short">숨고</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- 1. Breadcrumb & Hero -->
+    <section class="section section--hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="현재 위치">
+          <a href="../">구축 사례</a>
+          <span aria-hidden="true">›</span>
+          <span aria-current="page">견적서·계약서 자동 발행</span>
+        </nav>
+
+        <div class="case-hero">
+          <div>
+            <div class="case-eyebrow-row" style="margin-bottom: 14px;">
+              <span class="case-context-tag">가벼운 프로그램 사례 · 20만 원~</span>
+            </div>
+
+            <h1 class="hero-title">견적서·계약서<br />자동 발행 프로그램</h1>
+
+            <p class="case-card-note">※ 정보 보호를 위해 화면 예시와 데모의 회사명, 연락처, 계좌, 단가는 예시 데이터로 구성했습니다.</p>
+
+            <div class="artifact-actions">
+              <a href="../../#demo/quote-contract" class="btn btn-blue">데모 체험하기</a>
+              <a href="https://soomgo.com/profile/users/14540453" target="_blank" rel="noopener noreferrer" class="btn btn-soft-blue">숨고에서 문의하기</a>
+              <button type="button" class="btn btn-soft" id="btnCopyConsult" data-copy-consult="case-quote">문의 문구 복사</button>
+            </div>
+
+            <div class="case-meta">
+              <span><strong>입력</strong> 상담 메모, 요구사항 자료, 기준 단가표</span>
+              <span><strong>방식</strong> AI 자료 정리와 말로 지시, 전용 프로그램 자동 검산·PDF 발행</span>
+              <span><strong>안전장치</strong> 1원 단위 검산, AI 금액 오차 차단, 조항 번호 자동 정렬</span>
+              <span><strong>제작 방식</strong> 가벼운 <span class="faq-nowrap">프로그램(20만 원~),</span> 중간 맞춤 조율 가능</span>
+            </div>
+          </div>
+
+          <figure class="case-hero-visual zoomable-figure" data-zoomable data-caption="AI 비서와 1:1 대화로 자료를 넘기고 전용 프로그램이 A4 견적서와 계약서를 검산·발행하는 통합 화면" aria-label="AI 비서와 1:1 대화로 자료를 넘기고 전용 프로그램이 A4 견적서와 계약서를 검산·발행하는 통합 화면 크게 보기">
+            <img src="../../assets/case-quote/hero-workspace.webp?v=20261224-4" alt="좌측 1:1 AI 문서 비서 대화창에서 상담 메모를 첨부해 요청하고, 우측에서 전용 프로그램이 원 단위 검산과 A4 견적서를 실시간 반영한 화면" width="1200" height="760" decoding="async" />
+            <figcaption>
+              <span class="caption-text">AI 비서와 1:1 대화로 자료를 넘기고 전용 프로그램이 A4 견적서와 계약서를 검산·발행하는 통합 화면</span>
+              <span class="zoom-hint" aria-hidden="true">누르면 크게 보기</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Jump Mini TOC Bar -->
+    <nav class="case-toc-bar" aria-label="사례 페이지 빠른 이동">
+      <div class="container case-toc-inner">
+        <div class="case-toc-links">
+          <a href="#project-summary">도입 배경</a>
+          <a href="#work-shift">도입 전후 변화</a>
+          <a href="#core-screens">핵심 화면</a>
+          <a href="#scope-budget">비용 안내</a>
+        </div>
+        <div class="case-toc-actions" role="group" aria-label="빠른 문의 및 체험">
+          <a href="https://soomgo.com/profile/users/14540453" target="_blank" rel="noopener noreferrer" class="btn btn-blue">숨고 문의</a>
+          <a href="../../#demo/quote-contract" class="btn btn-soft-blue">데모 체험</a>
+          <button type="button" class="btn btn-soft" data-copy-consult="case-quote" data-copy-short="1" aria-label="문의 문구 복사">문구 복사</button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- 2. Project Summary -->
+    <section class="section" id="project-summary">
+      <div class="container">
+        <h2 class="section-title">도입 배경</h2>
+        <p class="section-sub">
+          자료만 넘기고 말로 지시하는 AI의 편리함과, 1원 오차도 허용하지 않는 프로그램의 정확성을 함께 묶은 실무 배경입니다.
+        </p>
+
+        <dl class="project-summary-grid project-summary-grid--two">
+          <div class="project-summary-card">
+            <dt>적용 대상</dt>
+            <dd>
+              <strong>견적서와 계약서를 자주 발행하는 B2B 실무팀</strong>
+              <span>설비, 인테리어, 용역, 납품처럼 상담 메모와 단가 기준을 바탕으로 건마다 공식 견적서와 계약서를 빠르게 작성해야 하는 업무에 맞췄습니다.</span>
+            </dd>
+          </div>
+          <div class="project-summary-card">
+            <dt>기존 업무의 한계</dt>
+            <dd>
+              <strong>수작업 오타와 AI 단독 작성 시 생기는 숫자·서식 오류</strong>
+              <span>엑셀과 워드를 매번 손으로 고치면 시간이 오래 걸리고, 반대로 AI에게 문서 작성만 맡기면 부가세 반올림 오차, A4 표 깨짐, 견적서와 다른 계약 금액이 섞일 위험이 남았습니다.</span>
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- 3. Before -> After (5 Categorized Rows) -->
+    <section class="section section--divider" id="work-shift">
+      <div class="container">
+        <h2 class="section-title">도입 전후 이렇게 달라졌습니다</h2>
+        <p class="section-sub">
+          자료 정리와 조건 수정은 AI에게 말로 맡기고, 금액 계산과 서식 검증은 전용 프로그램 규칙으로 잠가 실수를 막았습니다.
+        </p>
+
+        <div class="shift-ledger-card">
+          <div class="shift-ledger-head">
+            <span>구분</span>
+            <span>기존 작업</span>
+            <span aria-hidden="true"></span>
+            <span>도입 후</span>
+          </div>
+
+          <ul class="shift-ledger">
+            <li>
+              <span class="shift-label">초안 작성</span>
+              <span class="shift-from">상담 메모를 보면서 엑셀과 워드 서식 칸을 매번 처음부터 직접 채워 넣음</span>
+              <span class="shift-arrow" aria-hidden="true">→</span>
+              <span class="shift-to">상담 메모와 단가 자료를 AI에게 넘기고 말로 지시하면 항목과 공수를 바로 정리해 줍니다</span>
+            </li>
+            <li>
+              <span class="shift-label">금액 검산</span>
+              <span class="shift-from">부가세 반올림, 한글 금액, 분할 지급액을 수동 계산하거나 AI가 적은 숫자를 일일이 다시 검산</span>
+              <span class="shift-arrow" aria-hidden="true">→</span>
+              <span class="shift-to">전용 프로그램이 원 단위 반올림과 한글 금액, 분할 지급액 합계를 오차 없이 자동으로 맞춰줍니다</span>
+            </li>
+            <li>
+              <span class="shift-label">A4 서식 정리</span>
+              <span class="shift-from">항목이 늘어나면 표가 페이지 중간에서 잘려 여백과 쪽 번호를 매번 손으로 수정</span>
+              <span class="shift-arrow" aria-hidden="true">→</span>
+              <span class="shift-to">AI가 정리한 내용을 프로그램이 A4 페이지 나눔과 쪽 번호에 맞춰 바로 인쇄할 PDF로 완성합니다</span>
+            </li>
+            <li>
+              <span class="shift-label">견적과 계약 대조</span>
+              <span class="shift-from">견적 조건을 고친 뒤 계약서 금액을 빠뜨리거나 AI 초안에 1원 오차가 섞여 발송될 위험</span>
+              <span class="shift-arrow" aria-hidden="true">→</span>
+              <span class="shift-to">발행한 견적서와 1원이라도 다르면 프로그램이 계약서 발행을 자동으로 막고 원인을 알려줍니다</span>
+            </li>
+            <li>
+              <span class="shift-label">계약 조항 수정</span>
+              <span class="shift-from">비밀유지나 개인정보 조항을 넣고 뺄 때마다 뒤쪽 조항 번호와 참조 번호를 일일이 수정</span>
+              <span class="shift-arrow" aria-hidden="true">→</span>
+              <span class="shift-to">말 한마디로 선택 조항을 넣고 빼도 전체 조항 번호와 상호 참조를 자동으로 다시 매깁니다</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Core Implemented Screens -->
+    <section class="section section--divider" id="core-screens">
+      <div class="container">
+        <h2 class="section-title">구현된 핵심 화면</h2>
+        <p class="section-sub">
+          실제 견적서와 계약서 발행 순서에 맞춰 만든 4가지 화면입니다. 이미지를 누르면 크게 확대해 보실 수 있습니다.
+        </p>
+
+        <div class="story-list">
+          <article class="story-row">
+            <div>
+              <h3>상담 메모·단가 자료를 AI에게 넘기고 말로 지시하면<br />항목과 공수를 정리해 자동 검산합니다</h3>
+              <p>
+                거래처 상담 메모와 기준 단가 자료를 첨부하고 원하는 지급 조건을 지시하면 AI가 단계별 작업 항목과 공수를 정리합니다.
+                이어서 전용 프로그램이 원 단위 반올림, 공급가액 한글 표기, 부가세, 분할 지급액 합계까지 오차 없이 검산합니다.
+              </p>
+            </div>
+            <figure class="story-media zoomable-figure" data-zoomable data-caption="1:1 AI 비서 대화창에 상담 메모를 첨부해 요청하고 전용 프로그램이 원 단위 검산한 화면" aria-label="1:1 AI 비서 대화창 첨부 요청과 프로그램 자동 검산 화면 크게 보기">
+              <img src="../../assets/case-quote/screen-1-quote-calc.webp?v=20261224-4" alt="1:1 AI 문서 비서 대화창에 한빛설비 상담 메모 파일을 첨부해 보내고, 공급가액 7,000,000원과 일금 칠백만 원정, 부가세 700,000원을 프로그램이 자동 검산해 답변한 화면" width="1200" height="720" loading="lazy" decoding="async" />
+              <figcaption>
+                <span class="caption-text">1:1 AI 비서 대화창에 상담 메모를 첨부해 요청하고 전용 프로그램이 원 단위 검산한 화면</span>
+                <span class="zoom-hint" aria-hidden="true">누르면 크게 보기</span>
+              </figcaption>
+            </figure>
+          </article>
+
+          <article class="story-row">
+            <div>
+              <h3>AI가 정리한 내용을 전용 프로그램이<br />깨지지 않는 A4 견적서 PDF로 자동 완성합니다</h3>
+              <p>
+                AI에게 문서 레이아웃을 맡기면 표가 밀리거나 페이지가 어색하게 잘리기 쉽습니다.
+                이 프로그램은 1쪽 표지 금액표와 2쪽 세부 내역, 포함 범위, 일정표를 회사 확정 A4 서식에 맞춰 쪽 번호까지 깔끔하게 완성합니다.
+              </p>
+            </div>
+            <figure class="story-media zoomable-figure" data-zoomable data-caption="전용 프로그램이 완성한 1쪽 표지 요약과 2쪽 세부 내역·일정표 A4 화면" aria-label="A4 견적서 1쪽과 2쪽 레이아웃 화면 크게 보기">
+              <img src="../../assets/case-quote/screen-2-a4-layout.webp?v=20261224-4" alt="한빛설비 예시 데이터가 채워진 A4 견적서 1쪽 요약 표지와 2쪽 세부 작업 내역 및 일정표가 나란히 정리된 화면" width="1200" height="720" loading="lazy" decoding="async" />
+              <figcaption>
+                <span class="caption-text">전용 프로그램이 완성한 1쪽 표지 요약과 2쪽 세부 내역·일정표 A4 화면</span>
+                <span class="zoom-hint" aria-hidden="true">누르면 크게 보기</span>
+              </figcaption>
+            </figure>
+          </article>
+
+          <article class="story-row">
+            <div>
+              <h3>AI가 금액을 1원이라도 다르게 적으면<br />프로그램이 계약서 발행을 자동으로 막아줍니다</h3>
+              <p>
+                계약서 초안을 만들 때 먼저 발행한 견적서 PDF와 현재 조건을 프로그램이 자동으로 대조합니다.
+                AI가 실수로 금액을 1원만 다르게 적거나 지급 조건이 어긋나도 발행 버튼을 즉시 잠그고 차이를 보여줘 오발송을 예방합니다.
+              </p>
+            </div>
+            <figure class="story-media zoomable-figure" data-zoomable data-caption="1:1 대화창에서 AI 계약 초안의 1원 오차를 감지해 발행을 차단하고 원탭 복구하는 화면" aria-label="AI 금액 1원 오차 차단 대화 및 복구 화면 크게 보기">
+              <img src="../../assets/case-quote/screen-3-mismatch-guard.webp?v=20261224-4" alt="1:1 AI 비서 대화창에서 확정 견적 7,000,000원과 AI 계약 초안 6,999,999원 사이 1원 오차 차단 경고 말풍선과 견적서 기준으로 맞추기 버튼을 보여주는 화면" width="1200" height="720" loading="lazy" decoding="async" />
+              <figcaption>
+                <span class="caption-text">1:1 대화창에서 AI 계약 초안의 1원 오차를 감지해 발행을 차단하고 원탭 복구하는 화면</span>
+                <span class="zoom-hint" aria-hidden="true">누르면 크게 보기</span>
+              </figcaption>
+            </figure>
+          </article>
+
+          <article class="story-row">
+            <div>
+              <h3>말 한마디로 선택 조항을 넣고 빼도<br />조항 번호와 상호 참조를 자동으로 맞춰 발행합니다</h3>
+              <p>
+                비밀유지나 개인정보 처리처럼 거래마다 달라지는 선택 조항을 원탭 지시로 바로 추가하거나 제외할 수 있습니다.
+                조항이 바뀌어도 뒤쪽 조항 번호와 본문 안의 참조 번호를 프로그램이 자동으로 다시 매겨 번호가 꼬이지 않습니다.
+              </p>
+            </div>
+            <figure class="story-media zoomable-figure" data-zoomable data-caption="1:1 대화로 선택 조항을 추가하면 조항·참조 번호가 자동 정렬되어 발행되는 계약서 화면" aria-label="1:1 대화 선택 조항 추가 및 조항 번호 자동 정렬 화면 크게 보기">
+              <img src="../../assets/case-quote/screen-4-contract-clauses.webp?v=20261224-4" alt="1:1 AI 대화창에서 비밀유지와 개인정보 조항 추가를 지시하면 제12조, 제13조가 삽입되고 뒤쪽 분쟁 해결 조항이 제14조로 자동 정렬된 계약서 2쪽과 서명란 화면" width="1200" height="720" loading="lazy" decoding="async" />
+              <figcaption>
+                <span class="caption-text">1:1 대화로 선택 조항을 추가하면 조항·참조 번호가 자동 정렬되어 발행되는 계약서 화면</span>
+                <span class="zoom-hint" aria-hidden="true">누르면 크게 보기</span>
+              </figcaption>
+            </figure>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Pricing & FAQ Summary Bridge (+ Focused Bottom Conversion) -->
+    <section class="section section--divider" id="scope-budget">
+      <div class="container">
+        <div class="case-pricing-bridge" id="faq">
+          <div class="case-pricing-bridge-copy">
+            <span class="case-context-tag">사례 적용 · 가벼운 프로그램(20만 원~)</span>
+            <h2 class="section-title">제작 방식과 비용 안내</h2>
+            <p>
+              이 사례처럼 자료를 AI에게 넘겨 정리하고 전용 프로그램이 회사 확정 양식에 맞춰 견적서와 계약서 PDF를 검산·발행하는 구조는 담당자 PC에서 바로 쓰는 <strong>가벼운 프로그램(<span class="faq-nowrap">20만 원~,</span> 3일~1주)</strong>으로 제작할 수 있습니다. 사내 AI 자동 연동(API), 거래처별 다중 서식, 이메일 발송, 사내 보관함까지 묶어야 한다면 <strong>중간 규모 맞춤 조율</strong>이나 <strong>시스템 구축(<span class="faq-nowrap">500만 원~,</span> 4주 내외)</strong>으로 확장할 수 있습니다.
+            </p>
+            <p class="case-card-note" style="margin: 10px 0 0;">※ 본 프로그램은 법률 자문이 아니라, 회사가 확정한 표준 양식과 조항 문구를 기준으로 금액 검산과 문서 채움을 자동화하는 실무 도구입니다.</p>
+          </div>
+          <div class="case-pricing-bridge-actions">
+            <a href="../../pricing/" class="btn btn-soft-blue">제작 비용·진행 절차·FAQ 자세히 보기 →</a>
+            <a href="../../pricing/#faq" class="quiet-link">자주 묻는 질문 보기</a>
+          </div>
+        </div>
+
+        <div class="case-bottom-cta">
+          <div>
+            <strong>우리 회사 견적서·계약서 양식으로도 만들 수 있는지 확인해 보세요</strong>
+            <p>지금 쓰시는 엑셀 견적서나 워드·한글 계약서 화면 캡처만 보내주시면 가벼운 <span class="faq-nowrap">프로그램(20만 원~)부터</span> 시스템 <span class="faq-nowrap">구축(500만 원~)까지</span> 알맞은 범위와 견적을 안내해 드립니다. <span class="faq-nowrap">(상담 가능: 08:00~20:00)</span></p>
+            <div class="print-contact-meta">
+              <span>숨고 프로필: https://soomgo.com/profile/users/14540453</span>
+              <span>라이브 데모: https://gox2maker.github.io/#demo/quote-contract</span>
+            </div>
+          </div>
+          <div class="artifact-actions">
+            <a href="https://soomgo.com/profile/users/14540453" target="_blank" rel="noopener noreferrer" class="btn btn-blue">숨고에서 문의하기</a>
+            <a href="../../#demo/quote-contract" class="btn btn-soft-blue">데모 체험하기</a>
+            <button type="button" class="btn btn-soft" data-copy-consult="case-quote">문의 문구 복사</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mobile Floating Quick CTA Dock -->
+    <div class="case-mobile-dock" role="region" aria-label="빠른 문의 및 체험">
+      <a href="https://soomgo.com/profile/users/14540453" target="_blank" rel="noopener noreferrer" class="btn btn-blue">숨고 문의</a>
+      <a href="../../#demo/quote-contract" class="btn btn-soft-blue">데모 체험</a>
+      <button type="button" class="btn btn-soft" data-copy-consult="case-quote" data-copy-short="1" aria-label="문의 문구 복사">문구 복사</button>
+    </div>
+
+    <!-- Image Zoom Lightbox Modal -->
+    <div class="lightbox" id="imageLightbox" role="dialog" aria-modal="true" aria-labelledby="lightboxCaption" hidden>
+      <div class="lightbox-backdrop" data-lightbox-close></div>
+      <div class="lightbox-dialog">
+        <div class="lightbox-bar">
+          <p class="lightbox-caption" id="lightboxCaption"></p>
+          <div class="lightbox-actions">
+            <button type="button" class="lightbox-zoom" id="btnZoomLightbox" aria-pressed="false">2× 확대</button>
+            <button type="button" class="lightbox-close" id="btnCloseLightbox" aria-label="확대 화면 닫기">닫기 ✕</button>
+          </div>
+        </div>
+        <div class="lightbox-stage">
+          <img id="lightboxImg" src="" alt="" />
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Gox2Maker · 6년 차 소프트웨어 개발자</span>
+      <span>업무 자동화, 맞춤 프로그램, 웹 구축</span>
+    </div>
+  </footer>
+
+  <script src="../../showcase.js?v=20261224-8"></script>
+</body>
+</html>
