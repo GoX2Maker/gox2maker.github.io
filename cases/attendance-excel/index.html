@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>L사 출퇴근·근무일지 자동 집계 구축 사례 | Gox2Maker</title>
+  <meta name="description" content="여러 현장과 매장의 직원 출퇴근을 관리하는 L사를 위해 모바일 출근 체크와 수정 잠금, 결근 사전 예약, 관리자 달력 보정, 변경 이력, 월별 근무일지 엑셀 추출까지 하나로 묶어 구축한 사례입니다." />
+  <link rel="canonical" href="https://gox2maker.github.io/cases/attendance-excel/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://gox2maker.github.io/cases/attendance-excel/" />
+  <meta property="og:title" content="L사 출퇴근·근무일지 자동 집계 구축 사례 | Gox2Maker" />
+  <meta property="og:description" content="직원 모바일 출근 체크와 결근 사전 예약, 관리자 달력 보정, 월별 근무일지 엑셀 추출 화면과 제작 방식·비용을 확인해 보세요." />
+  <meta property="og:image" content="https://gox2maker.github.io/assets/og-showcase.png?v=20261217-10" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="L사 출퇴근·근무일지 자동 집계 구축 사례 | Gox2Maker" />
+  <meta name="twitter:description" content="직원 모바일 출근 체크와 결근 사전 예약, 관리자 달력 보정, 월별 근무일지 엑셀 추출 화면과 제작 방식·비용을 확인해 보세요." />
+  <meta name="twitter:image" content="https://gox2maker.github.io/assets/og-showcase.png?v=20261217-10" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23191f28'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='14' fill='%23ffffff'%3EG2%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="../../styles.css?v=20261230-1" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">본문 바로가기</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="../../#catalog" class="brand" aria-label="Gox2Maker 홈">
+        Gox2<span>Maker</span>
+      </a>
+
+      <nav class="top-nav" aria-label="주요 메뉴">
+        <a href="../../#catalog">데모</a>
+        <a href="../" aria-current="page">
+          <span class="nav-label-full">구축 사례</span>
+          <span class="nav-label-short">사례</span>
+        </a>
+        <a href="../../pricing/">비용·진행</a>
+      </nav>
+
+      <a href="https://soomgo.com/profile/users/14540453" target="_blank" rel="noopener noreferrer" class="header-ext" aria-label="숨고 프로필 새 탭에서 열기">
+        <span class="header-ext-full">숨고 프로필</span>
+        <span class="header-ext-short">숨고</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- 1. Breadcrumb & Hero -->
+    <section class="section section--hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="현재 위치">
+          <a href="../">구축 사례</a>
+          <span aria-hidden="true">›</span>
+          <span aria-current="page">출퇴근·근무일지 자동 집계</span>
+        </nav>
+
+        <div class="case-hero">
+          <div>
+            <div class="case-eyebrow-row" style="margin-bottom: 14px;">
+              <span class="case-context-tag">L사 구축 사례</span>
+            </div>
+
+            <h1 class="hero-title">출퇴근·근무일지<br />자동 집계 시스템</h1>
+
+            <p class="case-card-note">※ 정보 보호를 위해 화면 예시와 데모의 기업명, 지점명, 직원명, 출결 기록은 예시 데이터로 구성했습니다.</p>
+
+            <div class="artifact-actions">
+              <a href="../../#demo/attendance-excel" class="btn btn-blue">데모 체험하기</a>
+              <a href="https://soomgo.com/profile/users/14540453" target="_blank" rel="noopener noreferrer" class="btn btn-soft-blue">숨고에서 문의하기</a>
+              <button type="button" class="btn btn-soft" id="btnCopyConsult" data-copy-consult="case-attendance">문의 문구 복사</button>
+            </div>
+
+            <div class="case-meta">
+              <span><strong>구성</strong> 직원 모바일 앱, 관리자 웹</span>
+              <span><strong>핵심 기능</strong> 출퇴근 체크, 결근 예약, 관리자 보정, 변경 이력</span>
+              <span><strong>출력</strong> 전 직원 월별 근무일지 엑셀(XLSX)</span>
+              <span><strong>제작 방식</strong> 가벼운 <span class="faq-nowrap">프로그램(20만 원~),</span> 중간 맞춤 조율, <span class="faq-nowrap">시스템 구축(500만 원~)</span></span>
+            </div>
+          </div>
+
+          <figure class="case-hero-visual zoomable-figure" data-zoomable data-caption="직원 모바일 출퇴근 체크·결근 예약과 관리자 웹 월별 근무일지 엑셀 추출 통합 화면" aria-label="L사 직원 모바일과 관리자 웹 통합 화면 크게 보기">
+            <img src="../../assets/case-attendance/hero-workspace.webp?v=20261230-2" alt="좌측 직원 모바일 출근 체크 완료·임의 수정 잠금·결근 예약 화면과 우측 관리자 웹 실시간 출결표·월별 근무일지 엑셀 추출 화면" width="1200" height="760" decoding="async" />
+            <figcaption>
+              <span class="caption-text">직원 모바일 출퇴근 체크·결근 예약과 관리자 웹 월별 근무일지 엑셀 추출 통합 화면</span>
+              <span class="zoom-hint" aria-hidden="true">누르면 크게 보기</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Jump Mini TOC Bar -->
+    <nav class="case-toc-bar" aria-label="사례 페이지 빠른 이동">
+      <div class="container case-toc-inner">
+        <div class="case-toc-links">
+          <a href="#project-summary">L사 도입 배경</a>
+          <a href="#work-shift">도입 전후 변화</a>
+          <a href="#core-screens">핵심 화면</a>
+          <a href="#scope-budget">비용 안내</a>
+        </div>
+        <div class="case-toc-actions" role="group" aria-label="빠른 문의 및 체험">
+          <a href="https://soomgo.com/profile/users/14540453" target="_blank" rel="noopener noreferrer" class="btn btn-blue">숨고 문의</a>
+          <a href="../../#demo/attendance-excel" class="btn btn-soft-blue">데모 체험</a>
+          <button type="button" class="btn btn-soft" data-copy-consult="case-attendance" data-copy-short="1" aria-label="문의 문구 복사">문구 복사</button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- 2. L사 Project Summary -->
+    <section class="section" id="project-summary">
+      <div class="container">
+        <h2 class="section-title">L사 도입 배경</h2>
+        <p class="section-sub">
+          여러 현장과 매장에 흩어진 직원의 출퇴근을 정확하게 기록하고, 월말 근무일지 엑셀 취합 부담을 줄이던 L사의 업무 배경입니다.
+        </p>
+
+        <dl class="project-summary-grid project-summary-grid--two">
+          <div class="project-summary-card">
+            <dt>도입 고객 (L사)</dt>
+            <dd>
+              <strong>다지점 현장·매장 운영 기업</strong>
+              <span>근무시간이 제각각인 전일제와 파트타임 직원이 여러 현장과 매장에서 일해, 매일 출결을 확인하고 월말마다 엑셀 근무일지로 취합하고 있습니다.</span>
+            </dd>
+          </div>
+          <div class="project-summary-card">
+            <dt>기존 업무의 한계</dt>
+            <dd>
+              <strong>출결 누락과 월말 엑셀 수작업 부담</strong>
+              <span>단체 채팅방이나 수기 출근부로 출결과 결근 일정을 받다 보니 기록이 빠지거나 임의로 바뀌기 쉬웠고, 월말마다 관리자가 일일이 출결표를 옮겨 적는 부담이 반복되었습니다.</span>
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- 3. Before -> After (5 Categorized Rows) -->
+    <section class="section section--divider" id="work-shift">
+      <div class="container">
+        <h2 class="section-title">도입 전후 이렇게 달라졌습니다</h2>
+        <p class="section-sub">
+          직원의 입력은 간단하게 줄이고, 수정 잠금과 관리자 보정, 월별 엑셀 집계 과정을 프로그램이 대신 처리해 실수를 줄였습니다.
+        </p>
+
+        <div class="shift-ledger-card">
+          <div class="shift-ledger-head">
+            <span>구분</span>
+            <span>기존 작업</span>
+            <span aria-hidden="true"></span>
+            <span>도입 후</span>
+          </div>
+
+          <ul class="shift-ledger">
+            <li>
+              <span class="shift-label">당일 출결 체크</span>
+              <span class="shift-from">단체 채팅방에 출근 메시지를 남기면 관리자가 일일이 확인해 옮겨 적음</span>
+              <span class="shift-arrow" aria-hidden="true">→</span>
+              <span class="shift-to">모바일에서 터치 한 번으로 출근을 체크하면 즉시 잠기고 관리자 표에 바로 반영</span>
+            </li>
+            <li>
+              <span class="shift-label">결근 사전 예약</span>
+              <span class="shift-from">구두나 문자로 결근을 알려 사유가 빠지거나 기존 일정과 겹쳐 누락이 생김</span>
+              <span class="shift-arrow" aria-hidden="true">→</span>
+              <span class="shift-to">날짜·사유 누락과 중복 입력을 사전에 차단하고 지난 예약은 삭제되지 않게 보호</span>
+            </li>
+            <li>
+              <span class="shift-label">오기입 보정</span>
+              <span class="shift-from">직원이 잘못 누른 기록을 메신저로 요청해 엑셀 칸을 뒤늦게 수동으로 고침</span>
+              <span class="shift-arrow" aria-hidden="true">→</span>
+              <span class="shift-to">직원 임의 수정을 막고 관리자가 전용 달력 화면에서 해당 날짜의 출결과 메모를 직접 보정</span>
+            </li>
+            <li>
+              <span class="shift-label">이력 추적</span>
+              <span class="shift-from">출결이나 메모가 언제, 누구 손으로 바뀌었는지 기록이 남지 않음</span>
+              <span class="shift-arrow" aria-hidden="true">→</span>
+              <span class="shift-to">출근과 결근, 예약 취소, 관리자 보정까지 모든 변경 내역을 초 단위로 자동 기록</span>
+            </li>
+            <li>
+              <span class="shift-label">월말 근무일지</span>
+              <span class="shift-from">월말마다 전 직원 출결표를 엑셀에 직접 채워 넣고 근무일수와 시간을 수동 합산</span>
+              <span class="shift-arrow" aria-hidden="true">→</span>
+              <span class="shift-to">월별 전체 출결표를 미리 확인한 뒤 버튼 한 번으로 근무일지 엑셀 파일 추출</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Core Implemented Screens -->
+    <section class="section section--divider" id="core-screens">
+      <div class="container">
+        <h2 class="section-title">구현된 핵심 화면</h2>
+        <p class="section-sub">
+          L사 실제 업무 순서에 맞춰 만든 4가지 화면입니다. 이미지를 누르면 크게 확대해 자세히 보실 수 있습니다.
+        </p>
+
+        <div class="story-list">
+          <article class="story-row">
+            <div>
+              <h3>출근 체크 · 임의 수정 잠금</h3>
+              <p>
+                직원은 모바일 화면에서 오늘 배정된 근무시간을 보고 간단한 특이사항 메모와 함께 터치 한 번으로 출근이나 결근을 체크합니다.
+                체크가 끝나면 임의로 바꿀 수 없게 바로 잠기고, 월별 달력에서 본인의 총 근무일수와 근무시간도 즉시 확인할 수 있습니다.
+              </p>
+            </div>
+            <figure class="story-media zoomable-figure" data-zoomable data-caption="직원 모바일 출근 체크·수정 잠금과 월별 본인 근무 달력 화면" aria-label="직원 모바일 출근 체크와 월별 본인 근무 달력 화면 크게 보기">
+              <img src="../../assets/case-attendance/screen-1-mobile-checkin.webp?v=20261228-1" alt="좌측 직원 모바일 오늘 배정 근무시간 확인, 출근 체크 완료·임의 수정 잠금, 특이사항 메모와 우측 월별 본인 근무 달력 총 근무일수·근무시간 합산 화면" width="1200" height="720" loading="lazy" decoding="async" />
+              <figcaption>
+                <span class="caption-text">직원 모바일 출근 체크·수정 잠금과 월별 본인 근무 달력 화면</span>
+                <span class="zoom-hint" aria-hidden="true">누르면 크게 보기</span>
+              </figcaption>
+            </figure>
+          </article>
+
+          <article class="story-row">
+            <div>
+              <h3>결근 사전 예약 · 입력 오류 차단</h3>
+              <p>
+                직원이 다가올 결근 일정과 사유를 미리 등록할 때 날짜나 사유가 비어 있거나 기존 일정과 겹치면 저장 전에 바로 막아줍니다.
+                이미 날짜가 지난 과거 예약은 삭제되지 않도록 잠가 기록이 임의로 지워지는 일을 예방합니다.
+              </p>
+            </div>
+            <figure class="story-media zoomable-figure" data-zoomable data-caption="결근 사전 예약 시 입력 오류를 차단하고 지난 예약을 보호하는 화면" aria-label="결근 사전 예약 입력 오류 차단 및 지난 예약 보호 화면 크게 보기">
+              <img src="../../assets/case-attendance/screen-2-absence-guard.webp?v=20261230-2" alt="좌측 직원 모바일 결근 사전 예약 등록과 중복 날짜 차단 안내, 우측 기간·사유 미입력 및 날짜 중복 차단과 예정 예약 취소·지난 예약 삭제 잠금 목록 화면" width="1200" height="720" loading="lazy" decoding="async" />
+              <figcaption>
+                <span class="caption-text">결근 사전 예약 시 입력 오류를 차단하고 지난 예약을 보호하는 화면</span>
+                <span class="zoom-hint" aria-hidden="true">누르면 크게 보기</span>
+              </figcaption>
+            </figure>
+          </article>
+
+          <article class="story-row">
+            <div>
+              <h3>실시간 출결 관리 · 관리자 달력 보정</h3>
+              <p>
+                본사 관리자는 직원 목록에서 지점별 출결 현황을 실시간으로 확인하고, 근무시간을 수정하면 하루 근무시간이 자동으로 다시 계산됩니다.
+                직원이 잘못 체크한 날짜는 관리자 전용 달력에서 바로 고칠 수 있고, 모든 변경 내역이 초 단위로 기록됩니다.
+              </p>
+            </div>
+            <figure class="story-media zoomable-figure" data-zoomable data-caption="관리자 웹 실시간 출결 현황, 전용 달력 보정과 변경 이력 기록 화면" aria-label="관리자 웹 실시간 출결 현황, 전용 달력 보정과 변경 이력 화면 크게 보기">
+              <img src="../../assets/case-attendance/screen-3-admin-calendar-log.webp?v=20261230-2" alt="상단 좌측 관리자 웹 실시간 직원 출결 현황 표와 하루 근무시간 자동 계산, 우측 관리자 전용 달력 보정 화면, 하단 초 단위 변경 이력 기록 화면" width="1200" height="720" loading="lazy" decoding="async" />
+              <figcaption>
+                <span class="caption-text">관리자 웹 실시간 출결 현황, 전용 달력 보정과 변경 이력 기록 화면</span>
+                <span class="zoom-hint" aria-hidden="true">누르면 크게 보기</span>
+              </figcaption>
+            </figure>
+          </article>
+
+          <article class="story-row">
+            <div>
+              <h3>월별 출결표 확인 · 근무일지 엑셀 추출</h3>
+              <p>
+                월말이 되면 전 직원의 한 달 치 출결표를 날짜와 요일별로 한눈에 확인하고, 버튼 한 번으로 월별 근무일지 엑셀 파일을 내려받습니다.
+                출근과 결근 표시부터 직원별 총 근무일수와 근무시간 합계까지 자동으로 채워져 월말 정산 시간을 크게 줄입니다.
+              </p>
+            </div>
+            <figure class="story-media zoomable-figure" data-zoomable data-caption="전 직원 월별 출결표 미리보기와 근무일지 엑셀 파일 추출 화면" aria-label="전 직원 월별 출결표 미리보기와 근무일지 엑셀 추출 화면 크게 보기">
+              <img src="../../assets/case-attendance/screen-4-monthly-excel.webp?v=20261228-1" alt="전 직원 한 달 치 출결표 미리보기, 직원별 총 근무일수와 총 근무시간 자동 합계, 월별 근무일지 엑셀 파일 내려받기 화면" width="1200" height="720" loading="lazy" decoding="async" />
+              <figcaption>
+                <span class="caption-text">전 직원 월별 출결표 미리보기와 근무일지 엑셀 파일 추출 화면</span>
+                <span class="zoom-hint" aria-hidden="true">누르면 크게 보기</span>
+              </figcaption>
+            </figure>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Pricing & FAQ Summary Bridge (+ Focused Bottom Conversion) -->
+    <section class="section section--divider" id="scope-budget">
+      <div class="container">
+        <div class="case-pricing-bridge" id="faq">
+          <div class="case-pricing-bridge-copy">
+            <span class="case-context-tag">L사 사례 적용 · 중간 맞춤 조율</span>
+            <h2 class="section-title">제작 방식과 비용 안내</h2>
+            <p>
+              L사 사례처럼 직원 모바일 출결 앱과 관리자 웹, 월별 근무일지 엑셀 추출을 묶는 구성은 <strong>중간 규모 맞춤 조율</strong>로 제작합니다. 기존 출결 파일만 월별 엑셀로 바꾸는 <strong>가벼운 <span class="faq-nowrap">프로그램(20만 원~,</span> 3일~1주)</strong>부터 급여 자동 계산이나 위치·QR 출근 인증, 사내 시스템 연동까지 묶는 <strong>시스템 <span class="faq-nowrap">구축(500만 원~,</span> 4주 내외)</strong>까지 업무 범위에 맞춰 선택하실 수 있습니다.
+            </p>
+          </div>
+          <div class="case-pricing-bridge-actions">
+            <a href="../../pricing/" class="btn btn-soft-blue">제작 비용·진행 절차·FAQ 자세히 보기 →</a>
+            <a href="../../pricing/#faq" class="quiet-link">자주 묻는 질문 보기</a>
+          </div>
+        </div>
+
+        <div class="case-bottom-cta">
+          <div>
+            <strong>우리 회사 출결·근무일지 양식으로도 만들 수 있는지 확인해 보세요</strong>
+            <p>자료가 정리되지 않았어도 괜찮습니다. 현재 출결 관리 방식이나 궁금한 점을 편하게 남겨주시면 가벼운 <span class="faq-nowrap">프로그램(20만 원~)부터</span> 중간 맞춤 조율, 시스템 <span class="faq-nowrap">구축(500만 원~)까지</span> 알맞은 범위와 견적을 안내해 드립니다. <span class="faq-nowrap">(상담 가능: 08:00~20:00)</span></p>
+            <div class="print-contact-meta">
+              <span>숨고 프로필: https://soomgo.com/profile/users/14540453</span>
+              <span>라이브 데모: https://gox2maker.github.io/#demo/attendance-excel</span>
+            </div>
+          </div>
+          <div class="artifact-actions">
+            <a href="https://soomgo.com/profile/users/14540453" target="_blank" rel="noopener noreferrer" class="btn btn-blue">숨고에서 문의하기</a>
+            <a href="../../#demo/attendance-excel" class="btn btn-soft-blue">데모 체험하기</a>
+            <button type="button" class="btn btn-soft" data-copy-consult="case-attendance">문의 문구 복사</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mobile Floating Quick CTA Dock -->
+    <div class="case-mobile-dock" role="region" aria-label="빠른 문의 및 체험">
+      <a href="https://soomgo.com/profile/users/14540453" target="_blank" rel="noopener noreferrer" class="btn btn-blue">숨고 문의</a>
+      <a href="../../#demo/attendance-excel" class="btn btn-soft-blue">데모 체험</a>
+      <button type="button" class="btn btn-soft" data-copy-consult="case-attendance" data-copy-short="1" aria-label="문의 문구 복사">문구 복사</button>
+    </div>
+
+    <!-- Image Zoom Lightbox Modal -->
+    <div class="lightbox" id="imageLightbox" role="dialog" aria-modal="true" aria-labelledby="lightboxCaption" hidden>
+      <div class="lightbox-backdrop" data-lightbox-close></div>
+      <div class="lightbox-dialog">
+        <div class="lightbox-bar">
+          <p class="lightbox-caption" id="lightboxCaption"></p>
+          <div class="lightbox-actions">
+            <button type="button" class="lightbox-zoom" id="btnZoomLightbox" aria-pressed="false">2× 확대</button>
+            <button type="button" class="lightbox-close" id="btnCloseLightbox" aria-label="확대 화면 닫기">닫기 ✕</button>
+          </div>
+        </div>
+        <div class="lightbox-stage">
+          <img id="lightboxImg" src="" alt="" />
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Gox2Maker · 6년 차 소프트웨어 개발자</span>
+      <span>업무 자동화, 맞춤 프로그램, 웹 구축</span>
+    </div>
+  </footer>
+
+  <script src="../../showcase.js?v=20261230-3"></script>
+</body>
+</html>

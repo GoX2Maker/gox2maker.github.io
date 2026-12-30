@@ -35,10 +35,14 @@
     "demo-doc-ai":
       "거래처 명세서 AI 자동 대조 데모를 보고 문의드립니다.\n희망 진행 번호(① 반복 작업 하나부터 우선 자동화 / ② 검산·승인 화면 맞춤 구성 / ③ 채팅으로 범위부터 같이 정리): \n간단한 업무 설명(선택): ",
     "demo-quote-contract":
-      "1:1 AI 비서 대화와 전용 프로그램 검산으로 만드는 견적서·계약서 자동 발행 데모를 보고 문의드립니다.\n희망 진행 번호(① 반복 작업 하나부터 우선 자동화 / ② AI 대화 정리·프로그램 검산 맞춤 구성 / ③ 채팅으로 범위부터 같이 정리): \n간단한 업무 설명(선택): ",
+      "1:1 AI 비서 대화와 자동 검산 규칙으로 만드는 견적서·계약서 발행 AI 자동화 데모를 보고 문의드립니다.\n희망 진행 번호(① 반복 작업 하나부터 우선 자동화 / ② AI 대화 정리·자동 검산 맞춤 구성 / ③ 채팅으로 범위부터 같이 정리): \n간단한 업무 설명(선택): ",
+    "demo-attendance":
+      "출퇴근 관리·근무일지 엑셀 집계 데모를 보고 문의드립니다.\n희망 진행 번호(① 반복 작업 하나부터 우선 자동화 / ② 출결·보정·엑셀 집계 화면 맞춤 구성 / ③ 채팅으로 범위부터 같이 정리): \n직원 수·간단한 업무 설명(선택): ",
     case: "D사 정기 보고서 자동화 구축 사례를 보고 문의드립니다.\n희망 진행 번호(① 반복 작업 하나부터 우선 자동화 / ② 정기 보고서·발송 시스템 맞춤 구성 / ③ 채팅으로 범위부터 같이 정리): \n간단한 업무 설명(선택): ",
     "case-quote":
-      "견적서·계약서 자동 발행 구축 사례를 보고 문의드립니다.\n희망 진행 번호(① 반복 작업 하나부터 우선 자동화 / ② AI 대화 정리·프로그램 검산 맞춤 구성 / ③ 채팅으로 범위부터 같이 정리): \n간단한 업무 설명(선택): ",
+      "견적서·계약서 발행 AI 자동화 사례를 보고 문의드립니다.\n희망 진행 번호(① 반복 작업 하나부터 우선 자동화 / ② AI 대화 정리·자동 검산 맞춤 구성 / ③ 채팅으로 범위부터 같이 정리): \n간단한 업무 설명(선택): ",
+    "case-attendance":
+      "L사 출퇴근·근무일지 자동 집계 구축 사례를 보고 문의드립니다.\n희망 진행 번호(① 반복 작업 하나부터 우선 자동화 / ② 출결·보정·엑셀 집계 화면 맞춤 구성 / ③ 채팅으로 범위부터 같이 정리): \n직원 수·간단한 업무 설명(선택): ",
     hub: "Gox2Maker 구축 사례 목록을 보고 문의드립니다.\n희망 진행 번호(① 반복 작업 하나부터 우선 자동화 / ② 검산·승인 화면 맞춤 구성 / ③ 채팅으로 범위부터 같이 정리): \n간단한 업무 설명(선택): ",
     pricing:
       "제작 비용과 진행 절차를 보고 문의드립니다.\n희망 진행 번호(① 반복 작업 하나부터 우선 자동화 / ② 검산·승인 화면 맞춤 구성 / ③ 채팅으로 범위부터 같이 정리): \n간단한 업무 설명(선택): ",
@@ -159,7 +163,9 @@
     const isShort = btn.dataset.copyShort === "1";
     let rawCtx = btn.dataset.copyConsult || "";
     if (!rawCtx || rawCtx === "demo") {
-      if (btn.closest("#view-demo-quote-contract")) {
+      if (btn.closest("#view-demo-attendance")) {
+        rawCtx = "demo-attendance";
+      } else if (btn.closest("#view-demo-quote-contract")) {
         rawCtx = "demo-quote-contract";
       } else if (btn.closest("#view-demo-doc-ai")) {
         rawCtx = "demo-doc-ai";
@@ -269,9 +275,53 @@
     const lightboxBackdrop = lightbox.querySelector("[data-lightbox-close]");
     let lightboxTriggerEl = null;
     let isLightboxZoomed = false;
+    let lightboxPushedHistory = false;
+    let pendingHistoryBackCount = 0;
+
+    if (
+      lightbox.hidden &&
+      window.history.state &&
+      typeof window.history.state === "object" &&
+      window.history.state.__g2Lightbox
+    ) {
+      const cleanBootState = { ...window.history.state };
+      delete cleanBootState.__g2Lightbox;
+      try {
+        window.history.replaceState(cleanBootState, "", window.location.href);
+      } catch {
+        // Ignore history state errors
+      }
+    }
 
     if (lightboxImg) {
       lightboxImg.setAttribute("draggable", "false");
+    }
+
+    function ensureLightboxHistoryEntry() {
+      if (lightboxPushedHistory || pendingHistoryBackCount > 0) return;
+      const currentState =
+        window.history.state && typeof window.history.state === "object"
+          ? window.history.state
+          : {};
+      try {
+        if (currentState.__g2Lightbox) {
+          window.history.replaceState(
+            { ...currentState, __g2Lightbox: true },
+            "",
+            window.location.href
+          );
+          lightboxPushedHistory = true;
+        } else {
+          window.history.pushState(
+            { ...currentState, __g2Lightbox: true },
+            "",
+            window.location.href
+          );
+          lightboxPushedHistory = true;
+        }
+      } catch {
+        // Ignore history state errors
+      }
     }
 
     function setLightboxZoom(nextZoomed) {
@@ -297,6 +347,8 @@
         img.alt ||
         "";
 
+      ensureLightboxHistoryEntry();
+
       lightboxTriggerEl =
         document.activeElement instanceof HTMLElement && fig.contains(document.activeElement)
           ? document.activeElement
@@ -313,8 +365,13 @@
       });
     }
 
-    function closeLightbox() {
-      if (lightbox.hidden) return;
+    function closeLightbox({ fromPopstate = false } = {}) {
+      if (lightbox.hidden) {
+        if (fromPopstate) {
+          lightboxPushedHistory = false;
+        }
+        return;
+      }
       setLightboxZoom(false);
       lightbox.hidden = true;
       lightboxImg.removeAttribute("src");
@@ -323,6 +380,18 @@
         lightboxTriggerEl.focus({ preventScroll: true });
       }
       lightboxTriggerEl = null;
+
+      if (fromPopstate) {
+        lightboxPushedHistory = false;
+      } else if (lightboxPushedHistory) {
+        lightboxPushedHistory = false;
+        pendingHistoryBackCount += 1;
+        try {
+          window.history.back();
+        } catch {
+          pendingHistoryBackCount = Math.max(0, pendingHistoryBackCount - 1);
+        }
+      }
     }
 
     zoomFigures.forEach((fig) => {
@@ -406,8 +475,23 @@
       });
     }
 
-    btnCloseLightbox.addEventListener("click", closeLightbox);
-    if (lightboxBackdrop) lightboxBackdrop.addEventListener("click", closeLightbox);
+    btnCloseLightbox.addEventListener("click", () => closeLightbox());
+    if (lightboxBackdrop) {
+      lightboxBackdrop.addEventListener("click", () => closeLightbox());
+    }
+
+    window.addEventListener("popstate", () => {
+      if (pendingHistoryBackCount > 0) {
+        pendingHistoryBackCount -= 1;
+        if (pendingHistoryBackCount === 0 && !lightbox.hidden && !lightboxPushedHistory) {
+          ensureLightboxHistoryEntry();
+        }
+        return;
+      }
+      if (!lightbox.hidden) {
+        closeLightbox({ fromPopstate: true });
+      }
+    });
 
     window.addEventListener("keydown", (e) => {
       if (lightbox.hidden) return;
@@ -743,12 +827,18 @@
   const viewDemoReport = document.getElementById("view-demo-report");
   const viewDemoDocAi = document.getElementById("view-demo-doc-ai");
   const viewDemoQuoteContract = document.getElementById("view-demo-quote-contract");
+  const viewDemoAttendance = document.getElementById("view-demo-attendance");
   if (!viewCatalog || !viewDemoReport) return;
 
   const catalogHeading = document.getElementById("catalogHeading");
   const demoHeading = document.getElementById("demoHeading");
   const docAiHeading = document.getElementById("docAiHeading");
   const qcHeading = document.getElementById("qcHeading");
+  const attHeading = document.getElementById("attHeading");
+
+  var cancelAttAnimations = () => {};
+  var closeAttCalendarModal = () => {};
+  var closeAttTour = () => {};
 
   function applyRoute(userTriggered = false) {
     const hash = window.location.hash || "#catalog";
@@ -760,11 +850,16 @@
       viewDemoQuoteContract &&
         (hash === "#demo/quote-contract" || hash === "#demo-quote-contract")
     );
-    const isCatalog = !isReportDemo && !isDocAiDemo && !isQcDemo;
+    const isAttDemo = Boolean(
+      viewDemoAttendance &&
+        (hash === "#demo/attendance-excel" || hash === "#demo-attendance-excel")
+    );
+    const isCatalog = !isReportDemo && !isDocAiDemo && !isQcDemo && !isAttDemo;
 
     document.body.classList.toggle("is-demo-route", isReportDemo);
     document.body.classList.toggle("is-doc-ai-route", isDocAiDemo);
     document.body.classList.toggle("is-quote-contract-route", isQcDemo);
+    document.body.classList.toggle("is-attendance-route", isAttDemo);
     viewCatalog.hidden = !isCatalog;
     viewDemoReport.hidden = !isReportDemo;
     if (viewDemoDocAi) {
@@ -773,6 +868,9 @@
     if (viewDemoQuoteContract) {
       viewDemoQuoteContract.hidden = !isQcDemo;
     }
+    if (viewDemoAttendance) {
+      viewDemoAttendance.hidden = !isAttDemo;
+    }
 
     document.title = isReportDemo
       ? "정기 보고서 자동화 | Gox2Maker"
@@ -780,7 +878,9 @@
         ? "거래처 명세서 AI 자동 대조 | Gox2Maker"
         : isQcDemo
           ? "견적서·계약서 자동 발행 | Gox2Maker"
-          : "업무 자동화 체험 데모 | Gox2Maker";
+          : isAttDemo
+            ? "출퇴근 관리·근무일지 엑셀 집계 | Gox2Maker"
+            : "업무 자동화 체험 데모 | Gox2Maker";
 
     updateMobileStickyCtaVisibility();
 
@@ -799,6 +899,12 @@
       closeQcTour(false, false);
     }
 
+    if (!isAttDemo) {
+      cancelAttAnimations();
+      closeAttCalendarModal(false);
+      closeAttTour(false, false);
+    }
+
     if (userTriggered) {
       const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "instant";
       window.scrollTo({ top: 0, behavior });
@@ -808,7 +914,9 @@
           ? docAiHeading
           : isQcDemo
             ? qcHeading
-            : catalogHeading;
+            : isAttDemo
+              ? attHeading
+              : catalogHeading;
       if (targetHeading) targetHeading.focus({ preventScroll: true });
     }
 
@@ -5228,7 +5336,7 @@
       return {
         id: nextMsgId(),
         role: "ai",
-        text: "안녕하세요! 프로젝트 자료를 첨부하고 조건을 말씀해 주시면, 제가 내용을 정리하고 전용 검산 프로그램으로 1원 오차 없는 A4 견적서와 계약서를 만들어 드립니다.",
+        text: "안녕하세요! 프로젝트 자료를 첨부하고 조건을 말씀해 주시면, 제가 내용을 정리하고 자동 검산 규칙으로 1원 오차 없는 A4 견적서와 계약서를 만들어 드립니다.",
       };
     }
 
@@ -5840,7 +5948,7 @@
               <div class="qc-msg qc-msg--alert" data-msg-id="${escapeHtml(msg.id)}">
                 <span class="qc-ai-badge qc-ai-badge--alert" aria-hidden="true">!</span>
                 <div class="qc-bubble qc-bubble--alert">
-                  <strong class="qc-alert-title">전용 프로그램이 계약서 발행을 차단했습니다</strong>
+                  <strong class="qc-alert-title">자동 검산이 계약서 발행을 차단했습니다</strong>
                   <div class="qc-alert-diff">
                     <div class="qc-alert-diff-row">
                       <span>확정 견적 (v1.0)</span>
@@ -5851,7 +5959,7 @@
                       <strong>${formatWon(msg.draftWon)}원 (-1원 오차)</strong>
                     </div>
                   </div>
-                  <p class="qc-alert-desc">AI가 실수로 1원 다르게 적어도, 금액을 맞추기 전까지 전용 검산 프로그램이 발행을 자동으로 잠급니다.</p>
+                  <p class="qc-alert-desc">AI가 실수로 1원 다르게 적어도, 금액을 맞추기 전까지 자동 검산 규칙이 발행을 자동으로 잠급니다.</p>
                   ${artifactHtml}
                 </div>
               </div>`;
@@ -5886,7 +5994,7 @@
             <div class="qc-bubble qc-bubble--ai">
               <span class="qc-typing-row">
                 <span class="qc-typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>
-                <span>${escapeHtml(qcState.typingText || "전용 프로그램으로 검산 중...")}</span>
+                <span>${escapeHtml(qcState.typingText || "자동 검산 규칙으로 확인 중...")}</span>
               </span>
             </div>
           </div>`
@@ -6076,7 +6184,7 @@
         qcStagePill.hidden = false;
         qcStagePill.className = "step2-saved-pill qc-stage-pill qc-stage-pill--blue";
         qcStagePill.textContent =
-          qcState.busyMode === "s1" ? "프로그램 원 단위 검산 중..." : "견적 v1.0 대조 중...";
+          qcState.busyMode === "s1" ? "원 단위 자동 검산 중..." : "견적 v1.0 대조 중...";
       } else if (qcState.step === 1) {
         qcStageHint.hidden = false;
         qcStageHint.textContent = qcState.quoteConfirmed
@@ -6341,7 +6449,7 @@
         id: nextMsgId(),
         role: "ai",
         text: `첨부하신 ${preset.sourceDesc}를 정리해 A4 2쪽 견적서(v1.0)를 완성했습니다. 공급가액은 ${formatWon(calc.netWon)}원(${calc.netInWords}), 부가세 포함 ${formatWon(calc.grossWon)}원입니다.`,
-        verifyLabel: "✓ 전용 프로그램 검산 통과 · 1원 오차 없음",
+        verifyLabel: "✓ 자동 검산 통과 · 1원 오차 없음",
         verifyTone: "ok",
         artifact: {
           tone: "ok",
@@ -6387,7 +6495,7 @@
       cancelQcAnimations();
       qcState.busy = true;
       qcState.busyMode = "s1";
-      qcState.typingText = "첨부 자료 읽고 전용 프로그램으로 검산 중...";
+      qcState.typingText = "첨부 자료 읽고 자동 검산 규칙으로 확인 중...";
       renderQcAll({ scrollFeed: true });
 
       scheduleQcTimer(() => {
@@ -6912,7 +7020,7 @@
         getDesc: () =>
           window.innerWidth <= 680
             ? "대화할 때마다 답변 아래 결과물 카드가 생기고, 상단 '결과물 (A4)' 탭을 누르면 지급 비율 변경·1원 오차 차단·조항 번호 정렬이 반영된 A4 문서를 크게 확인할 수 있습니다."
-            : "지급 비율 변경, AI 1원 오차 발행 차단, 선택 조항 번호 자동 정렬까지 전용 프로그램이 A4 서식에 맞춰 바로 반영하는 과정을 확인해 보세요.",
+            : "지급 비율 변경, AI 1원 오차 발행 차단, 선택 조항 번호 자동 정렬까지 자동 검산 규칙이 A4 서식에 맞춰 바로 반영하는 과정을 확인해 보세요.",
         nextLabel: "시작하기",
       },
     ];
@@ -7134,6 +7242,1984 @@
   }
 
   initQuoteContractDemo();
+
+  /* =========================================================
+     VIEW 5 (v2): ATTENDANCE & MONTHLY EXCEL DEMO (#demo/attendance-excel)
+     ========================================================= */
+  function initAttendanceExcelDemo() {
+    if (!viewDemoAttendance) return;
+
+    const ATT_DAYS_IN_MONTH = 30;
+    const ATT_DOW_KO = ["일", "월", "화", "수", "목", "금", "토"]; // 2026-11-01 = 일(0)
+    const ATT_WEEKDAYS_TO_25 = [
+      2, 3, 4, 5, 6, 9, 10, 11, 12, 13, 16, 17, 18, 19, 20, 23, 24, 25,
+    ];
+    const ATT_TOUR_STORAGE_KEY = "gox2maker_att_tour_done_v2";
+    const ATT_XLSX_BTN_DEFAULT_LABEL = "근무일지_202611.xlsx 내려받기";
+
+    const ATT_ERROR_GUARD_STEPS = [
+      {
+        title: "1/4 기간 미입력 차단",
+        msg: "결근 시작일과 종료일을 모두 선택해야 예약할 수 있습니다.",
+      },
+      {
+        title: "2/4 사유 미입력 차단",
+        msg: "결근 사유는 필수 항목입니다. 사유 없이 예약할 수 없습니다.",
+      },
+      {
+        title: "3/4 날짜 역전 차단",
+        msg: "종료일(11/25)이 시작일(11/27)보다 빠릅니다. 기간을 다시 확인해 주세요.",
+      },
+      {
+        title: "4/4 중복 날짜 차단",
+        msg: "이미 등록된 결근 예약(11/26~11/27)과 겹치는 날짜는 중복 등록할 수 없습니다.",
+      },
+    ];
+
+    const ATT_MASTER_SEED = [
+      {
+        id: "kim",
+        name: "김민수",
+        branch: "성수물류",
+        schedule: "09:00~18:00",
+        dailyHours: 8.0,
+        todayTime: "",
+        absentDays: [12],
+        uncheckedToday: true,
+      },
+      {
+        id: "lee",
+        name: "이서연",
+        branch: "강남매장",
+        schedule: "09:00~14:30",
+        dailyHours: 5.0,
+        todayTime: "08:48:11",
+        absentDays: [24],
+        pendingCorrectionDay: 24,
+      },
+      {
+        id: "park",
+        name: "박도현",
+        branch: "판교현장",
+        schedule: "08:30~17:30",
+        dailyHours: 8.0,
+        todayTime: "08:21:04",
+        absentDays: [19],
+      },
+      {
+        id: "choi",
+        name: "최지훈",
+        branch: "강남매장",
+        schedule: "10:00~16:00",
+        dailyHours: 5.5,
+        todayTime: "09:53:27",
+        absentDays: [30],
+        futureNote: "11/30 예약",
+      },
+      {
+        id: "jung",
+        name: "정유진",
+        branch: "성수물류",
+        schedule: "09:00~18:00",
+        dailyHours: 8.0,
+        todayTime: "08:47:19",
+        absentDays: [],
+      },
+      {
+        id: "han",
+        name: "한승우",
+        branch: "판교현장",
+        schedule: "13:00~18:30",
+        dailyHours: 5.0,
+        todayTime: "12:51:08",
+        absentDays: [10],
+      },
+      {
+        id: "oh",
+        name: "오하은",
+        branch: "강남매장",
+        schedule: "09:00~14:30",
+        dailyHours: 5.0,
+        todayTime: "08:52:40",
+        absentDays: [],
+      },
+      {
+        id: "yoon",
+        name: "윤재원",
+        branch: "성수물류",
+        schedule: "08:30~17:30",
+        dailyHours: 8.0,
+        todayTime: "08:19:55",
+        absentDays: [5],
+      },
+      {
+        id: "kang",
+        name: "강다인",
+        branch: "판교현장",
+        schedule: "10:00~16:00",
+        dailyHours: 5.5,
+        todayTime: "09:49:12",
+        absentDays: [],
+      },
+      {
+        id: "seo",
+        name: "서태준",
+        branch: "성수물류",
+        schedule: "09:00~18:00",
+        dailyHours: 8.0,
+        todayTime: "08:43:06",
+        absentDays: [],
+      },
+      {
+        id: "lim",
+        name: "임소율",
+        branch: "강남매장",
+        schedule: "14:00~18:00",
+        dailyHours: 4.0,
+        todayTime: "13:50:22",
+        absentDays: [17],
+      },
+      {
+        id: "cho",
+        name: "조현우",
+        branch: "판교현장",
+        schedule: "09:00~18:00",
+        dailyHours: 8.0,
+        todayTime: "08:50:03",
+        absentDays: [],
+      },
+    ];
+
+    function buildInitialEmployees() {
+      return ATT_MASTER_SEED.map((seed) => {
+        const days = {};
+        ATT_WEEKDAYS_TO_25.forEach((d) => {
+          if (d === 25 && seed.uncheckedToday) return;
+          days[d] = "1";
+        });
+        seed.absentDays.forEach((d) => {
+          days[d] = "2";
+        });
+        return {
+          id: seed.id,
+          name: seed.name,
+          branch: seed.branch,
+          schedule: seed.schedule,
+          dailyHours: seed.dailyHours,
+          todayTime: seed.todayTime,
+          days,
+          pendingCorrectionDay: seed.pendingCorrectionDay || null,
+          correctedDay: null,
+          futureNote: seed.futureNote || "",
+        };
+      });
+    }
+
+    function buildInitialLogs() {
+      return [
+        {
+          ts: "2026-11-25 08:52:40",
+          actor: "오하은",
+          badge: "출근 체크",
+          tone: "ok",
+          detail: "강남매장 출근 완료 · 임의 수정 잠금",
+          fresh: false,
+        },
+        {
+          ts: "2026-11-25 08:50:03",
+          actor: "조현우",
+          badge: "출근 체크",
+          tone: "ok",
+          detail: "판교현장 출근 완료 · 임의 수정 잠금",
+          fresh: false,
+        },
+        {
+          ts: "2026-11-25 08:48:11",
+          actor: "이서연",
+          badge: "출근 체크",
+          tone: "ok",
+          detail: "강남매장 출근 완료 · 11/24 오기입 보정 요청",
+          fresh: false,
+        },
+        {
+          ts: "2026-11-25 08:21:04",
+          actor: "박도현",
+          badge: "출근 체크",
+          tone: "ok",
+          detail: "판교현장 출근 완료 · 임의 수정 잠금",
+          fresh: false,
+        },
+        {
+          ts: "2026-11-24 09:03:22",
+          actor: "이서연",
+          badge: "메모 등록",
+          tone: "danger",
+          detail: '11/24 결근 오체크 · "출근인데 잘못 눌렀습니다"',
+          fresh: false,
+        },
+      ];
+    }
+
+    function createInitialAttState() {
+      return {
+        activeRole: "employee", // "employee" | "admin" (PC & Mobile shared)
+        empSubTab: "today", // "today" | "calendar"
+        adminSubTab: "live", // "live" | "excel"
+        kimChecked: false,
+        kimReserved: false,
+        leeCorrected: false,
+        excelVisited: false,
+        adminUnreadSync: false,
+        lastKimSync: false,
+        parkToggled: false,
+        errorStepIdx: -1,
+        pastToastVisible: false,
+        busy: false,
+        busyLabel: "",
+        modalSelectedCode: "1",
+        flashEmpId: "",
+        employees: buildInitialEmployees(),
+        logs: buildInitialLogs(),
+      };
+    }
+
+    let attState = createInitialAttState();
+    let attTimers = [];
+    let attPastToastTimer = null;
+    let attXlsxBtnTimer = null;
+    let attModalPrevFocus = null;
+    let attModalPrevSelector = "";
+    let attTourIndex = -1;
+    let attTourPrevFocus = null;
+
+    // DOM References
+    const attRoleBar = document.getElementById("attRoleBar");
+    const attRoleTablist = document.getElementById("attRoleTablist");
+    const btnAttRoleEmp = document.getElementById("btnAttRoleEmp");
+    const btnAttRoleAdmin = document.getElementById("btnAttRoleAdmin");
+    const attRoleEmpBadge = document.getElementById("attRoleEmpBadge");
+    const attRoleAdminBadge = document.getElementById("attRoleAdminBadge");
+    const btnAttResetGlobal = document.getElementById("btnAttResetGlobal");
+
+    const attStagesWrap = document.getElementById("attStagesWrap");
+    const attStageEmployee = document.getElementById("attStageEmployee");
+    const attStageAdmin = document.getElementById("attStageAdmin");
+    const attPhoneFrame = document.getElementById("attPhoneFrame");
+
+    const attEmpSubTabBtns = Array.from(
+      document.querySelectorAll("#attEmpSubTabs [data-emp-tab]")
+    );
+    const attEmpCalTabBadge = document.getElementById("attEmpCalTabBadge");
+    const attEmpTodayPane = document.getElementById("attEmpTodayPane");
+    const attEmpCalendarPane = document.getElementById("attEmpCalendarPane");
+    const attEmpMonthChip = document.getElementById("attEmpMonthChip");
+    const attCheckinBox = document.getElementById("attCheckinBox");
+    const attInlineHandoffCard = document.getElementById("attInlineHandoffCard");
+    const attInlineHandoffTime = document.getElementById("attInlineHandoffTime");
+    const attInlineHandoffText = document.getElementById("attInlineHandoffText");
+    const btnAttInlineGoAdmin = document.getElementById("btnAttInlineGoAdmin");
+    const btnAttGoEmpCalTab = document.getElementById("btnAttGoEmpCalTab");
+
+    const attEmpFutureResCard = document.getElementById("attEmpFutureResCard");
+    const btnAttErrorDemoCal = document.getElementById("btnAttErrorDemoCal");
+    const attErrorAlertBoxCal = document.getElementById("attErrorAlertBoxCal");
+    const attPastToast = document.getElementById("attPastToast");
+    const attPersonalCal = document.getElementById("attPersonalCal");
+    const attPersonalCalSum = document.getElementById("attPersonalCalSum");
+    const attEmpSideDynamic = document.getElementById("attEmpSideDynamic");
+
+    const attSyncBadge = document.getElementById("attSyncBadge");
+    const attAdminSubTabBtns = Array.from(
+      document.querySelectorAll("#attAdminSubTabs [data-admin-tab]")
+    );
+    const attAdminActionBanner = document.getElementById("attAdminActionBanner");
+    const attAdminLivePane = document.getElementById("attAdminLivePane");
+    const attAdminExcelPane = document.getElementById("attAdminExcelPane");
+    const attKpiCardToday = document.getElementById("attKpiCardToday");
+    const attKpiCardPending = document.getElementById("attKpiCardPending");
+    const attKpiToday = document.getElementById("attKpiToday");
+    const attKpiPending = document.getElementById("attKpiPending");
+    const attKpiDays = document.getElementById("attKpiDays");
+    const attKpiHours = document.getElementById("attKpiHours");
+    const btnAttToggleCalc = document.getElementById("btnAttToggleCalc");
+    const attAdminTableBody = document.getElementById("attAdminTableBody");
+    const attAdminTableFoot = document.getElementById("attAdminTableFoot");
+    const attLogFeed = document.getElementById("attLogFeed");
+
+    const btnAttDownloadXlsx = document.getElementById("btnAttDownloadXlsx");
+    const attExcelWrap = document.getElementById("attExcelWrap");
+    const attExcelHead = document.getElementById("attExcelHead");
+    const attExcelBody = document.getElementById("attExcelBody");
+    const attExcelFoot = document.getElementById("attExcelFoot");
+    const attPostExportConsult = document.getElementById("attPostExportConsult");
+
+    const attCalendarModal = document.getElementById("attCalendarModal");
+    const attModalCal = document.getElementById("attModalCal");
+    const btnCloseAttCalendarModal = document.getElementById("btnCloseAttCalendarModal");
+    const btnModalStatus1 = document.getElementById("btnModalStatus1");
+    const btnModalStatus2 = document.getElementById("btnModalStatus2");
+    const btnSaveAttCorrection = document.getElementById("btnSaveAttCorrection");
+
+    const attTourLayer = document.getElementById("attTourLayer");
+    const attTourClickShield = document.getElementById("attTourClickShield");
+    const attTourSpotlight = document.getElementById("attTourSpotlight");
+    const attTourCard = document.getElementById("attTourCard");
+    const attTourProgress = document.getElementById("attTourProgress");
+    const attTourTitle = document.getElementById("attTourTitle");
+    const attTourDesc = document.getElementById("attTourDesc");
+    const attTourDots = document.getElementById("attTourDots");
+    const btnAttTourSkip = document.getElementById("btnAttTourSkip");
+    const btnAttTourNext = document.getElementById("btnAttTourNext");
+    const replayAttTourBtns = Array.from(document.querySelectorAll("[data-replay-att-tour]"));
+
+    function isAttReducedMotion() {
+      return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    }
+
+    function scheduleAttTimer(fn, ms) {
+      const id = setTimeout(() => {
+        attTimers = attTimers.filter((t) => t !== id);
+        fn();
+      }, ms);
+      attTimers.push(id);
+      return id;
+    }
+
+    cancelAttAnimations = function clearAllAttTimers() {
+      attTimers.forEach((id) => clearTimeout(id));
+      attTimers = [];
+      if (attPastToastTimer) {
+        clearTimeout(attPastToastTimer);
+        attPastToastTimer = null;
+      }
+      if (attXlsxBtnTimer) {
+        clearTimeout(attXlsxBtnTimer);
+        attXlsxBtnTimer = null;
+      }
+      attState.busy = false;
+      attState.busyLabel = "";
+    };
+
+    function formatHours(val) {
+      return Number(val).toLocaleString("ko-KR", {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1,
+      });
+    }
+
+    function computeEmpMetrics(emp) {
+      let workDays = 0;
+      let absDays = 0;
+      for (let d = 1; d <= ATT_DAYS_IN_MONTH; d++) {
+        if (emp.days[d] === "1") workDays += 1;
+        else if (emp.days[d] === "2") absDays += 1;
+      }
+      const totalHours = Math.round(workDays * emp.dailyHours * 10) / 10;
+      return { workDays, absDays, totalHours };
+    }
+
+    function computeAttSummary(state) {
+      let todayChecked = 0;
+      let pendingCorrections = 0;
+      let totalWorkDays = 0;
+      let totalAbsDays = 0;
+      let totalHours = 0;
+
+      const perEmp = state.employees.map((emp) => {
+        const m = computeEmpMetrics(emp);
+        if (emp.days[25] === "1") todayChecked += 1;
+        if (emp.pendingCorrectionDay) pendingCorrections += 1;
+        totalWorkDays += m.workDays;
+        totalAbsDays += m.absDays;
+        totalHours += m.totalHours;
+        return { emp, ...m };
+      });
+
+      totalHours = Math.round(totalHours * 10) / 10;
+      return {
+        totalCount: state.employees.length,
+        todayChecked,
+        pendingCorrections,
+        totalWorkDays,
+        totalAbsDays,
+        totalHours,
+        perEmp,
+      };
+    }
+
+    function getEmpById(id) {
+      return attState.employees.find((e) => e.id === id);
+    }
+
+    function parseAttLogTsToMs(ts) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2}):(\d{2})$/.exec(
+        String(ts || "").trim()
+      );
+      if (!m) return 0;
+      return Date.UTC(
+        Number(m[1]),
+        Number(m[2]) - 1,
+        Number(m[3]),
+        Number(m[4]),
+        Number(m[5]),
+        Number(m[6])
+      );
+    }
+
+    function formatMsToAttLogTs(ms) {
+      const d = new Date(ms);
+      const pad = (n) => String(n).padStart(2, "0");
+      return (
+        `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ` +
+        `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`
+      );
+    }
+
+    function nextMonotonicAttLogTs(preferredTs, stepSec = 14) {
+      const prefMs = parseAttLogTsToMs(preferredTs);
+      const topMs = attState.logs.length > 0 ? parseAttLogTsToMs(attState.logs[0].ts) : 0;
+      if (prefMs > topMs) {
+        return preferredTs;
+      }
+      const baseMs = topMs > 0 ? topMs : parseAttLogTsToMs("2026-11-25 08:54:00");
+      return formatMsToAttLogTs(baseMs + stepSec * 1000);
+    }
+
+    function pushAuditLog(entry) {
+      const finalTs = nextMonotonicAttLogTs(entry.ts);
+      attState.logs.forEach((l) => {
+        l.fresh = false;
+      });
+      attState.logs.unshift({
+        ...entry,
+        ts: finalTs,
+        fresh: true,
+      });
+      return finalTs;
+    }
+
+    function alignExcelToTotals() {
+      requestAnimationFrame(() => {
+        if (attExcelWrap) {
+          attExcelWrap.scrollLeft = attExcelWrap.scrollWidth;
+        }
+      });
+    }
+
+    // =========================================================
+    // RENDER: SHARED ROLE BAR + VIEW A (EMPLOYEE) + VIEW B (ADMIN)
+    // =========================================================
+    function renderRoleBar() {
+      const isEmp = attState.activeRole === "employee";
+      if (attStagesWrap) {
+        attStagesWrap.dataset.activeRole = attState.activeRole;
+      }
+      if (attStageEmployee) attStageEmployee.hidden = !isEmp;
+      if (attStageAdmin) attStageAdmin.hidden = isEmp;
+
+      if (btnAttRoleEmp) {
+        btnAttRoleEmp.classList.toggle("is-active", isEmp);
+        btnAttRoleEmp.setAttribute("aria-selected", String(isEmp));
+      }
+      if (btnAttRoleAdmin) {
+        btnAttRoleAdmin.classList.toggle("is-active", !isEmp);
+        btnAttRoleAdmin.setAttribute("aria-selected", String(!isEmp));
+      }
+
+      if (attRoleEmpBadge) {
+        attRoleEmpBadge.className = attState.kimChecked
+          ? "att-role-badge is-ok"
+          : "att-role-badge is-amber";
+        attRoleEmpBadge.textContent = attState.kimChecked ? "✓ 출근 완료" : "출근 전";
+      }
+
+      if (attRoleAdminBadge) {
+        if (attState.adminUnreadSync) {
+          attRoleAdminBadge.className = "att-role-badge is-pulse";
+          attRoleAdminBadge.textContent = "+1 실시간 반영";
+        } else if (!attState.leeCorrected) {
+          attRoleAdminBadge.className = "att-role-badge is-warn";
+          attRoleAdminBadge.textContent = "보정 1건";
+        } else if (!attState.excelVisited) {
+          attRoleAdminBadge.className = "att-role-badge is-blue";
+          attRoleAdminBadge.textContent = "엑셀 준비됨";
+        } else {
+          attRoleAdminBadge.className = "att-role-badge is-ok";
+          attRoleAdminBadge.textContent = "✓ 완료";
+        }
+      }
+    }
+
+    function renderEmployeeView(summary) {
+      const kimEntry = summary.perEmp.find((x) => x.emp.id === "kim");
+      if (!kimEntry) return;
+      const { emp: kim, workDays, totalHours } = kimEntry;
+
+      attEmpSubTabBtns.forEach((btn) => {
+        const active = btn.dataset.empTab === attState.empSubTab;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-selected", String(active));
+      });
+      if (attEmpTodayPane) attEmpTodayPane.hidden = attState.empSubTab !== "today";
+      if (attEmpCalendarPane) attEmpCalendarPane.hidden = attState.empSubTab !== "calendar";
+
+      if (attEmpCalTabBadge) {
+        if (attState.kimReserved) {
+          attEmpCalTabBadge.className = "att-subtab-indicator is-count";
+          attEmpCalTabBadge.textContent = "예약 1";
+          attEmpCalTabBadge.removeAttribute("aria-hidden");
+        } else {
+          attEmpCalTabBadge.className = "att-subtab-indicator is-dot";
+          attEmpCalTabBadge.textContent = "";
+          attEmpCalTabBadge.setAttribute("aria-hidden", "true");
+        }
+      }
+
+      if (attEmpMonthChip) {
+        attEmpMonthChip.textContent = `11월 누적 ${workDays}일 · ${formatHours(totalHours)}h`;
+      }
+
+      if (attCheckinBox) {
+        const isChecked = attState.kimChecked && kim.days[25] === "1";
+        attCheckinBox.classList.toggle("is-pending", !isChecked);
+        attCheckinBox.classList.toggle("is-checked", isChecked);
+        if (!isChecked) {
+          const btnLabel =
+            attState.busy && attState.busyLabel
+              ? attState.busyLabel
+              : "오늘 출근 체크하기";
+          attCheckinBox.innerHTML = `
+            <div class="att-checkin-top">
+              <span class="att-checkin-title">오늘 출근 미체크</span>
+              <span class="att-pill att-pill--amber">출근 전</span>
+            </div>
+            <button type="button" class="btn btn-blue att-checkin-primary-btn" id="btnAttCheckinToday" ${attState.busy ? "disabled" : ""}>
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <circle cx="9" cy="9" r="7.2" stroke="currentColor" stroke-width="1.6"/>
+                <path d="M5.7 9.2l2.1 2.1 4.5-4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>${btnLabel}</span>
+            </button>
+            <p class="att-checkin-helper">체크 완료 후에는 기록 보호를 위해 직원 임의 수정이 잠깁니다.</p>
+          `;
+        } else {
+          attCheckinBox.innerHTML = `
+            <div class="att-checkin-top">
+              <span class="att-checkin-title">✓ 출근 완료</span>
+              <span class="att-checkin-time">${kim.todayTime || "08:54:12"}</span>
+            </div>
+            <div class="att-lock-bar">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <rect x="3" y="7" width="10" height="7" rx="1.8" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M5.2 7V5a2.8 2.8 0 0 1 5.6 0v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+              <span>직원 임의 수정 잠금</span>
+            </div>
+            <p class="att-checkin-sub">잘못 누른 경우 관리자 전용 달력에서 보정합니다.</p>
+          `;
+        }
+      }
+
+      if (attInlineHandoffCard) {
+        attInlineHandoffCard.hidden = !attState.kimChecked;
+        if (attInlineHandoffTime) {
+          attInlineHandoffTime.textContent = kim.todayTime || "08:54:12";
+        }
+        if (attInlineHandoffText) {
+          attInlineHandoffText.textContent = `관리자 화면에 ${summary.todayChecked}/${summary.totalCount}로 실시간 반영되었습니다.`;
+        }
+      }
+
+      if (attEmpSideDynamic) {
+        if (!attState.kimChecked) {
+          attEmpSideDynamic.innerHTML = `
+            <ul class="att-side-checklist">
+              <li class="is-emphasis">
+                <span class="att-side-step-num">1</span>
+                <span>왼쪽 앱에서 <strong>[오늘 출근 체크하기]</strong>를 눌러보세요</span>
+              </li>
+              <li>
+                <span class="att-side-step-num">2</span>
+                <span>완료 후 관리자 PC 웹 화면으로 넘어가 실시간 반영을 확인합니다</span>
+              </li>
+            </ul>
+            <button type="button" class="att-side-quiet-link" data-switch-att-role="admin">
+              관리자 화면부터 먼저 보시겠어요? →
+            </button>
+          `;
+        } else {
+          attEmpSideDynamic.innerHTML = `
+            <div class="att-side-handoff-box">
+              <div class="att-side-handoff-top">
+                <span class="att-side-handoff-badge">● 관리자 화면에 실시간 반영됨</span>
+                <span class="att-checkin-time">${kim.todayTime || "08:54:12"}</span>
+              </div>
+              <p class="att-side-handoff-copy">
+                오늘 출근 인원이 <strong>11/12 → ${summary.todayChecked}/${summary.totalCount}</strong>로 갱신되고, 초 단위 변경 이력에 기록되었습니다.
+              </p>
+            </div>
+            <button type="button" class="btn btn-blue att-side-primary-btn" data-switch-att-role="admin" data-flash-emp="kim">
+              관리자 화면으로 넘어가기 →
+            </button>
+            ${
+              !attState.kimReserved
+                ? `<button type="button" class="btn btn-white btn-sm att-side-sub-btn" data-switch-emp-subtab="calendar">결근 예약·오류 차단도 체험하기</button>`
+                : `<div class="att-side-res-done">✓ 11/26~27 결근 예약까지 반영됨</div>`
+            }
+          `;
+        }
+      }
+
+      // Sub-Tab 2: Future Absence Reservation Card
+      if (attEmpFutureResCard) {
+        attEmpFutureResCard.classList.toggle("is-registered", attState.kimReserved);
+        if (!attState.kimReserved) {
+          attEmpFutureResCard.innerHTML = `
+            <div class="att-future-res-top">
+              <span class="att-future-res-label">예정된 결근 일정</span>
+              <span class="att-pill att-pill--lock">등록 전</span>
+            </div>
+            <div class="att-future-res-schedule">2026-11-26(목) ~ 11-27(금) · 개인 연차 사용</div>
+            <button type="button" class="btn btn-soft-blue btn-sm att-future-reg-btn" id="btnAttRegisterRes">
+              11/26~27 결근 예약 등록
+            </button>
+          `;
+        } else {
+          attEmpFutureResCard.innerHTML = `
+            <div class="att-future-res-top">
+              <span class="att-pill att-pill--ok">✓ 11/26~27 결근 예약 등록됨 (관리자 표·변경 이력 반영)</span>
+            </div>
+            <div class="att-future-res-actions">
+              <span class="att-future-res-schedule">2026-11-26(목) ~ 11-27(금) · 개인 연차 사용</span>
+              <button type="button" class="att-future-cancel-btn" id="btnAttCancelRes">예약 취소</button>
+            </div>
+          `;
+        }
+      }
+
+      // 4 Error Guard Alert Box
+      if (attErrorAlertBoxCal) {
+        attErrorAlertBoxCal.hidden = attState.errorStepIdx < 0;
+        attErrorAlertBoxCal.innerHTML =
+          attState.errorStepIdx >= 0
+            ? `<strong>차단됨 · ${ATT_ERROR_GUARD_STEPS[attState.errorStepIdx].title}</strong>${ATT_ERROR_GUARD_STEPS[attState.errorStepIdx].msg}`
+            : "";
+      }
+
+      // Past Lock Toast (11/12)
+      if (attPastToast) {
+        attPastToast.hidden = !attState.pastToastVisible;
+        attPastToast.textContent = attState.pastToastVisible
+          ? "지난 날짜의 결근 예약은 기록 보호를 위해 삭제할 수 없습니다."
+          : "";
+      }
+
+      // Personal Calendar Grid (Nov 2026: Nov 1 = Sun)
+      if (attPersonalCal) {
+        const dowHtml = ATT_DOW_KO.map((d, i) => {
+          const cls = i === 0 ? "is-sun" : i === 6 ? "is-sat" : "";
+          return `<div class="att-cal-dow ${cls}">${d}</div>`;
+        }).join("");
+        const cells = [];
+        for (let d = 1; d <= ATT_DAYS_IN_MONTH; d++) {
+          const dow = (d - 1) % 7;
+          const code = kim.days[d] || "";
+          const cls = ["att-cal-day"];
+          let dot = "";
+          if (d === 25) cls.push("is-today");
+          if (code === "1") {
+            cls.push("is-work");
+            dot = `<i class="att-dot-ok"></i>`;
+          } else if (code === "2" && d >= 26) {
+            cls.push("is-res");
+            dot = `<i class="att-dot-amb"></i>`;
+          } else if (code === "2") {
+            cls.push("is-abs");
+            dot = `<i class="att-dot-red"></i>`;
+          } else if (dow === 0 || dow === 6) {
+            cls.push("is-wknd");
+          }
+          cells.push(`<div class="${cls.join(" ")}"><span>${d}</span>${dot}</div>`);
+        }
+        attPersonalCal.innerHTML = dowHtml + cells.join("");
+      }
+
+      if (attPersonalCalSum) {
+        attPersonalCalSum.innerHTML = `<span>2026년 11월 본인 합산</span><strong>총 ${workDays}일 · ${formatHours(totalHours)}시간</strong>`;
+      }
+    }
+
+    function renderAdminDashboard(summary) {
+      if (attSyncBadge) {
+        attSyncBadge.classList.toggle("is-fresh-sync", attState.lastKimSync);
+        attSyncBadge.textContent = attState.lastKimSync
+          ? "● 방금 김민수 반영"
+          : "● 실시간 연동 중";
+      }
+
+      attAdminSubTabBtns.forEach((btn) => {
+        const active = btn.dataset.adminTab === attState.adminSubTab;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-selected", String(active));
+      });
+      if (attAdminLivePane) attAdminLivePane.hidden = attState.adminSubTab !== "live";
+      if (attAdminExcelPane) attAdminExcelPane.hidden = attState.adminSubTab !== "excel";
+
+      // 4 KPIs (strictly dynamic from computeAttSummary)
+      if (attKpiToday) attKpiToday.textContent = `${summary.todayChecked}/${summary.totalCount}`;
+      if (attKpiCardToday) {
+        attKpiCardToday.classList.toggle("is-ok", summary.todayChecked === summary.totalCount);
+      }
+      if (attKpiPending) {
+        attKpiPending.textContent =
+          summary.pendingCorrections > 0 ? `${summary.pendingCorrections}건` : "0건 (완료)";
+      }
+      if (attKpiCardPending) {
+        attKpiCardPending.classList.toggle("is-warn", summary.pendingCorrections > 0);
+        attKpiCardPending.classList.toggle("is-blue", summary.pendingCorrections === 0);
+      }
+      if (attKpiDays) attKpiDays.textContent = `${summary.totalWorkDays}일`;
+      if (attKpiHours) attKpiHours.textContent = `${formatHours(summary.totalHours)}시간`;
+
+      // Context-Matched Single Action Banner (Live Sub-Tab only; hidden on Excel Sub-Tab)
+      if (attAdminActionBanner) {
+        if (attState.adminSubTab === "excel") {
+          attAdminActionBanner.hidden = true;
+          attAdminActionBanner.innerHTML = "";
+        } else {
+          attAdminActionBanner.hidden = false;
+          if (!attState.leeCorrected && attState.kimChecked) {
+            attAdminActionBanner.innerHTML = `
+              <div class="att-admin-banner-copy">
+                <span>김민수 출근이 실시간 반영되었습니다. 이제 오기입 1건을 보정해 보세요.</span>
+              </div>
+              <button type="button" class="btn btn-blue btn-sm" id="btnAttBannerFixLee">
+                이서연 11/24 달력 보정하기
+              </button>
+            `;
+          } else if (!attState.leeCorrected && !attState.kimChecked) {
+            attAdminActionBanner.innerHTML = `
+              <div class="att-admin-banner-copy">
+                <span>이서연 11/24 오기입 보정을 바로 체험할 수 있습니다.</span>
+                <button type="button" class="att-banner-quiet-link" data-switch-att-role="employee">
+                  김민수 출근 체크 먼저 보기 ←
+                </button>
+              </div>
+              <button type="button" class="btn btn-blue btn-sm" id="btnAttBannerFixLee">
+                이서연 11/24 달력 보정하기
+              </button>
+            `;
+          } else {
+            const uncheckedHint = !attState.kimChecked
+              ? `<button type="button" class="att-banner-quiet-link" data-switch-att-role="employee">김민수 미체크 출근도 체험하기 ←</button>`
+              : "";
+            attAdminActionBanner.innerHTML = `
+              <div class="att-admin-banner-copy">
+                <span>11월 출결 보정이 완료되었습니다. 전 직원 월별 근무일지 엑셀을 확인해 보세요.</span>
+                ${uncheckedHint}
+              </div>
+              <button type="button" class="btn btn-blue btn-sm" id="btnAttBannerGoExcel">
+                월별 근무일지 엑셀 보기 →
+              </button>
+            `;
+          }
+        }
+      }
+
+      if (btnAttToggleCalc) {
+        btnAttToggleCalc.setAttribute("aria-pressed", String(attState.parkToggled));
+        btnAttToggleCalc.textContent = attState.parkToggled
+          ? "박도현 7.0h 적용 중 (8.0h로 원복)"
+          : "박도현 8.0h → 7.0h 자동계산 테스트";
+      }
+
+      // Admin Live Table Rows (12 assigned employees; quiet outline button for Lee)
+      if (attAdminTableBody) {
+        attAdminTableBody.innerHTML = summary.perEmp
+          .map(({ emp, workDays, totalHours }) => {
+            const isTodayChecked = emp.days[25] === "1";
+            const statusPill = isTodayChecked
+              ? `<span class="att-pill att-pill--ok">출근 ${emp.todayTime.slice(0, 5)}</span>`
+              : `<span class="att-pill att-pill--amber">미체크</span>`;
+            const extraTag = emp.correctedDay
+              ? ` <span class="att-pill att-pill--blue">11/${emp.correctedDay} 보정 완료</span>`
+              : emp.pendingCorrectionDay
+                ? ` <span class="att-pill att-pill--danger">11/${emp.pendingCorrectionDay} 오기입</span>`
+                : emp.id === "kim" && attState.kimReserved
+                  ? ` <span class="att-pill att-pill--amber">11/26~27 예약</span>`
+                  : emp.futureNote
+                    ? ` <span class="att-pill att-pill--amber">${emp.futureNote}</span>`
+                    : "";
+
+            let actionHtml = `<span class="att-fix-muted">정상</span>`;
+            if (emp.pendingCorrectionDay) {
+              actionHtml = `<button type="button" class="att-fix-btn" data-open-cal-modal="${emp.id}">달력 보정</button>`;
+            } else if (emp.correctedDay) {
+              actionHtml = `<span class="att-fix-done">보정 완료</span>`;
+            } else if (emp.id === "kim" && !isTodayChecked) {
+              actionHtml = `<button type="button" class="att-emp-jump-btn" data-switch-att-role="employee">출근 체험 →</button>`;
+            }
+
+            const rowCls = attState.flashEmpId === emp.id ? ' class="att-row-flash"' : "";
+            const schedCls =
+              emp.id === "park" && attState.parkToggled
+                ? "att-sched-cell is-toggled"
+                : "att-sched-cell";
+
+            return `
+              <tr${rowCls}>
+                <td class="att-emp-cell"><strong>${emp.name}</strong><span>${emp.branch}</span></td>
+                <td class="${schedCls}">${emp.schedule}<strong>1일 ${emp.dailyHours.toFixed(1)}h</strong></td>
+                <td>
+                  <div class="att-status-cell">
+                    <div>${statusPill}${extraTag}</div>
+                    <span class="att-cum-text">${workDays}일 · ${formatHours(totalHours)}h</span>
+                  </div>
+                </td>
+                <td class="att-col-action">${actionHtml}</td>
+              </tr>
+            `;
+          })
+          .join("");
+      }
+
+      if (attAdminTableFoot) {
+        attAdminTableFoot.innerHTML = `
+          <tr>
+            <td colspan="2">전체 ${summary.totalCount}명 합계 (결근·예약 ${summary.totalAbsDays}일)</td>
+            <td colspan="2" style="text-align:right;">${summary.totalWorkDays}일 · ${formatHours(summary.totalHours)}시간</td>
+          </tr>
+        `;
+      }
+
+      // Audit Log Feed
+      if (attLogFeed) {
+        attLogFeed.innerHTML = attState.logs
+          .map((item) => {
+            const pillCls =
+              item.tone === "blue"
+                ? "att-pill--blue"
+                : item.tone === "amber"
+                  ? "att-pill--amber"
+                  : item.tone === "danger"
+                    ? "att-pill--danger"
+                    : "att-pill--ok";
+            return `
+              <li class="att-log-item${item.fresh ? " is-fresh" : ""}">
+                <div class="att-log-item-top">
+                  <span class="att-log-actor-group">
+                    <span class="att-log-actor">${item.actor}</span>
+                    <span class="att-pill ${pillCls}">${item.badge}</span>
+                  </span>
+                  <span class="att-log-ts">${item.ts}</span>
+                </div>
+                <span class="att-log-detail">${item.detail}</span>
+              </li>
+            `;
+          })
+          .join("");
+      }
+
+      renderExcelMatrix(summary);
+    }
+
+    function renderExcelMatrix(summary) {
+      if (!attExcelHead || !attExcelBody || !attExcelFoot) return;
+
+      const dayHeaders = [];
+      for (let d = 1; d <= ATT_DAYS_IN_MONTH; d++) {
+        const dowIdx = (d - 1) % 7;
+        const wk = dowIdx === 0 || dowIdx === 6 ? " att-day-wknd" : "";
+        dayHeaders.push(`<th class="att-day-col${wk}">${d}(${ATT_DOW_KO[dowIdx]})</th>`);
+      }
+
+      attExcelHead.innerHTML = `
+        <tr>
+          <th class="att-sticky-col-1">직원명</th>
+          <th class="att-sticky-col-2">1일(h)</th>
+          ${dayHeaders.join("")}
+          <th class="att-sum-col">근무일수</th>
+          <th class="att-sum-col">총 시간</th>
+        </tr>
+      `;
+
+      attExcelBody.innerHTML = summary.perEmp
+        .map(({ emp, workDays, totalHours }) => {
+          const dayCells = [];
+          for (let d = 1; d <= ATT_DAYS_IN_MONTH; d++) {
+            const dowIdx = (d - 1) % 7;
+            const wk = dowIdx === 0 || dowIdx === 6 ? " att-day-wknd" : "";
+            const code = emp.days[d] || "";
+            let inner = "";
+            if (code === "1") {
+              const isKimNew = emp.id === "kim" && d === 25 && attState.kimChecked;
+              const isLeeFix = emp.id === "lee" && d === 24 && emp.correctedDay === 24;
+              const extra = isLeeFix ? " att-cell-fix" : isKimNew ? " att-cell-hi" : "";
+              inner = `<span class="att-cell-1${extra}">1</span>`;
+            } else if (code === "2") {
+              const isKimRes = emp.id === "kim" && (d === 26 || d === 27) && attState.kimReserved;
+              const extra = isKimRes ? " att-cell-hi" : "";
+              inner = `<span class="att-cell-2${extra}">2</span>`;
+            }
+            dayCells.push(`<td class="att-day-col${wk}">${inner}</td>`);
+          }
+          return `
+            <tr>
+              <td class="att-sticky-col-1">${emp.name}</td>
+              <td class="att-sticky-col-2">${emp.dailyHours.toFixed(1)}</td>
+              ${dayCells.join("")}
+              <td class="att-sum-col">${workDays}일</td>
+              <td class="att-sum-col">${formatHours(totalHours)}h</td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      attExcelFoot.innerHTML = `
+        <tr>
+          <td class="att-sticky-col-1">합계</td>
+          <td class="att-sticky-col-2">${summary.totalCount}명</td>
+          <td colspan="${ATT_DAYS_IN_MONTH}" style="text-align:left; padding-left:10px;">
+            1일~30일 출결표 자동 집계 완료 (출근 ${summary.totalWorkDays}일 · 결근/예약 ${summary.totalAbsDays}일)
+          </td>
+          <td class="att-sum-col">${summary.totalWorkDays}일</td>
+          <td class="att-sum-col">${formatHours(summary.totalHours)}h</td>
+        </tr>
+      `;
+
+      if (attPostExportConsult) {
+        attPostExportConsult.hidden = !attState.excelVisited;
+      }
+    }
+
+    function renderModalCalendar() {
+      if (!attModalCal) return;
+      const lee = getEmpById("lee");
+      const isFixed = Boolean(lee && lee.correctedDay === 24);
+      const dowHtml = ATT_DOW_KO.map((d, i) => {
+        const cls = i === 0 ? "is-sun" : i === 6 ? "is-sat" : "";
+        return `<div class="att-cal-dow ${cls}">${d}</div>`;
+      }).join("");
+      const cells = [];
+      for (let d = 1; d <= ATT_DAYS_IN_MONTH; d++) {
+        const dow = (d - 1) % 7;
+        const cls = ["att-mcal-cell"];
+        if (d === 24) {
+          cls.push("is-target");
+          if (isFixed) cls.push("is-fixed");
+        } else if (lee && lee.days[d] === "1") {
+          cls.push("is-ok");
+        } else if (dow === 0 || dow === 6) {
+          cls.push("is-wknd");
+        }
+        cells.push(`<div class="${cls.join(" ")}">${d}</div>`);
+      }
+      attModalCal.innerHTML = dowHtml + cells.join("");
+
+      if (btnModalStatus1 && btnModalStatus2) {
+        const sel1 = attState.modalSelectedCode === "1";
+        btnModalStatus1.classList.toggle("is-selected", sel1);
+        btnModalStatus1.setAttribute("aria-pressed", String(sel1));
+        btnModalStatus2.classList.toggle("is-selected", !sel1);
+        btnModalStatus2.setAttribute("aria-pressed", String(!sel1));
+      }
+      if (btnSaveAttCorrection) {
+        btnSaveAttCorrection.disabled = attState.busy || attState.modalSelectedCode !== "1";
+        btnSaveAttCorrection.textContent = attState.busy
+          ? "관리자 보정 및 이력 기록 중..."
+          : attState.modalSelectedCode === "1"
+            ? "1(출근)으로 보정 저장 및 이력 기록"
+            : "1(출근)을 선택해 보정해 주세요";
+      }
+    }
+
+    function renderAttAll() {
+      const summary = computeAttSummary(attState);
+      renderRoleBar();
+      renderEmployeeView(summary);
+      renderAdminDashboard(summary);
+      if (attCalendarModal && !attCalendarModal.hidden) {
+        renderModalCalendar();
+      }
+    }
+
+    // =========================================================
+    // INDEPENDENT ACTIONS (ZERO FORCED STAGE LOCKING)
+    // =========================================================
+    function switchAttRole(nextRole, flashEmpId = "") {
+      if (nextRole !== "employee" && nextRole !== "admin") return;
+      const hadUnread = attState.adminUnreadSync;
+      attState.activeRole = nextRole;
+
+      if (nextRole === "admin") {
+        if (hadUnread) {
+          attState.adminUnreadSync = false;
+          attState.lastKimSync = true;
+          if (!flashEmpId) flashEmpId = "kim";
+        }
+        if (attState.adminSubTab === "excel") {
+          attState.excelVisited = true;
+        }
+      }
+
+      if (flashEmpId) {
+        attState.flashEmpId = flashEmpId;
+      }
+
+      renderAttAll();
+
+      if (nextRole === "admin" && attState.adminSubTab === "excel") {
+        alignExcelToTotals();
+      }
+
+      if (flashEmpId) {
+        scheduleAttTimer(() => {
+          attState.flashEmpId = "";
+        }, 950);
+      }
+    }
+
+    function openAdminExcelSubTab() {
+      attState.activeRole = "admin";
+      attState.adminSubTab = "excel";
+      attState.adminUnreadSync = false;
+      attState.excelVisited = true;
+      renderAttAll();
+      alignExcelToTotals();
+    }
+
+    function finalizeKimCheckin() {
+      cancelAttAnimations();
+      const appliedTs = pushAuditLog({
+        ts: "2026-11-25 08:54:12",
+        actor: "김민수",
+        badge: "출근 체크",
+        tone: "ok",
+        detail: "성수물류 출근 완료 · 임의 수정 잠금 (성수 2창고 오전 입고 검수)",
+      });
+      const kim = getEmpById("kim");
+      if (kim) {
+        kim.days[25] = "1";
+        kim.todayTime = appliedTs.slice(11);
+      }
+      attState.kimChecked = true;
+      attState.adminUnreadSync = true;
+      attState.lastKimSync = true;
+      attState.flashEmpId = "kim";
+      renderAttAll();
+      scheduleAttTimer(() => {
+        attState.flashEmpId = "";
+      }, 950);
+    }
+
+    function handleKimCheckin() {
+      if (attState.busy || attState.kimChecked) return;
+      if (attTourIndex !== -1) closeAttTour(true, false);
+
+      if (isAttReducedMotion()) {
+        finalizeKimCheckin();
+        return;
+      }
+
+      cancelAttAnimations();
+      attState.busy = true;
+      attState.busyLabel = "출근 기록·잠금 처리 중...";
+      renderAttAll();
+
+      scheduleAttTimer(() => {
+        finalizeKimCheckin();
+      }, 360);
+    }
+
+    function handleRegisterFutureRes() {
+      if (attState.kimReserved) return;
+      const kim = getEmpById("kim");
+      if (kim) {
+        kim.days[26] = "2";
+        kim.days[27] = "2";
+      }
+      attState.kimReserved = true;
+      attState.adminUnreadSync = true;
+      attState.lastKimSync = true;
+      attState.flashEmpId = "kim";
+      pushAuditLog({
+        ts: "2026-11-25 08:55:18",
+        actor: "김민수",
+        badge: "결근 예약",
+        tone: "amber",
+        detail: "11/26~11/27 (개인 연차 사용) · 입력 오류 검증 통과",
+      });
+      renderAttAll();
+      scheduleAttTimer(() => {
+        attState.flashEmpId = "";
+      }, 950);
+    }
+
+    function handleCancelFutureRes() {
+      if (!attState.kimReserved) return;
+      const kim = getEmpById("kim");
+      if (kim) {
+        delete kim.days[26];
+        delete kim.days[27];
+      }
+      attState.kimReserved = false;
+      attState.adminUnreadSync = true;
+      attState.lastKimSync = true;
+      attState.flashEmpId = "kim";
+      pushAuditLog({
+        ts: "2026-11-25 08:56:04",
+        actor: "김민수",
+        badge: "예약 취소",
+        tone: "blue",
+        detail: "11/26~11/27 예정 결근 예약 취소 · 출결표 원복",
+      });
+      renderAttAll();
+      scheduleAttTimer(() => {
+        attState.flashEmpId = "";
+      }, 950);
+    }
+
+    function getAttTriggerSelector(el) {
+      if (!el) return "";
+      if (el.id) return `#${el.id}`;
+      if (el.dataset && el.dataset.openCalModal) {
+        return `[data-open-cal-modal="${el.dataset.openCalModal}"]`;
+      }
+      return "";
+    }
+
+    function openAttCalendarModal(triggerEl) {
+      if (!attCalendarModal || attState.leeCorrected) return;
+      if (attTourIndex !== -1) closeAttTour(true, false);
+
+      const sourceEl =
+        triggerEl || (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+      attModalPrevFocus = sourceEl;
+      attModalPrevSelector = getAttTriggerSelector(sourceEl);
+      attState.modalSelectedCode = "1";
+
+      if (attState.activeRole !== "admin" || attState.adminSubTab !== "live") {
+        attState.activeRole = "admin";
+        attState.adminSubTab = "live";
+        attState.adminUnreadSync = false;
+        renderAttAll();
+      }
+
+      attCalendarModal.hidden = false;
+      document.body.classList.add("is-modal-open");
+      renderModalCalendar();
+      requestAnimationFrame(() => {
+        if (btnSaveAttCorrection) btnSaveAttCorrection.focus({ preventScroll: true });
+      });
+    }
+
+    closeAttCalendarModal = function dismissAttModal(restoreFocus = true) {
+      if (!attCalendarModal || attCalendarModal.hidden) return;
+      attCalendarModal.hidden = true;
+      document.body.classList.remove("is-modal-open");
+      if (restoreFocus) {
+        let target = null;
+        if (
+          attModalPrevFocus &&
+          attModalPrevFocus.isConnected &&
+          attModalPrevFocus.offsetParent !== null
+        ) {
+          target = attModalPrevFocus;
+        } else if (attModalPrevSelector) {
+          const queried = document.querySelector(attModalPrevSelector);
+          if (queried && queried.offsetParent !== null) {
+            target = queried;
+          }
+        }
+        if (!target) {
+          const bannerBtn = document.getElementById("btnAttBannerGoExcel") || document.getElementById("btnAttBannerFixLee");
+          if (bannerBtn && bannerBtn.offsetParent !== null) target = bannerBtn;
+        }
+        if (target && typeof target.focus === "function") {
+          target.focus({ preventScroll: true });
+        }
+      }
+      attModalPrevFocus = null;
+      attModalPrevSelector = "";
+    };
+
+    function finalizeLeeCorrection() {
+      cancelAttAnimations();
+      const lee = getEmpById("lee");
+      if (lee) {
+        lee.days[24] = "1";
+        lee.pendingCorrectionDay = null;
+        lee.correctedDay = 24;
+      }
+      attState.leeCorrected = true;
+      attState.lastKimSync = false;
+      attState.flashEmpId = "lee";
+      attState.activeRole = "admin";
+      attState.adminSubTab = "live";
+      pushAuditLog({
+        ts: "2026-11-25 09:02:35",
+        actor: "관리자 → 이서연",
+        badge: "달력 보정",
+        tone: "blue",
+        detail: "11/24 결근(2) → 출근(1) · 정상 출근 확인 후 관리자 보정",
+      });
+      closeAttCalendarModal(false);
+      renderAttAll();
+      requestAnimationFrame(() => {
+        const nextBtn = document.getElementById("btnAttBannerGoExcel");
+        if (nextBtn && nextBtn.offsetParent !== null) {
+          nextBtn.focus({ preventScroll: true });
+        }
+      });
+      scheduleAttTimer(() => {
+        attState.flashEmpId = "";
+      }, 950);
+    }
+
+    function handleAttSaveCorrection() {
+      if (attState.busy || attState.modalSelectedCode !== "1" || attState.leeCorrected) return;
+      if (isAttReducedMotion()) {
+        finalizeLeeCorrection();
+        return;
+      }
+      cancelAttAnimations();
+      attState.busy = true;
+      renderModalCalendar();
+      scheduleAttTimer(() => {
+        finalizeLeeCorrection();
+      }, 500);
+    }
+
+    function resetAttDemo() {
+      cancelAttAnimations();
+      closeAttCalendarModal(false);
+      if (btnAttDownloadXlsx) {
+        btnAttDownloadXlsx.textContent = ATT_XLSX_BTN_DEFAULT_LABEL;
+      }
+      attState = createInitialAttState();
+      renderAttAll();
+    }
+
+    // =========================================================
+    // PURE-JS VALID .XLSX (STORE-ZIP + OOXML) BUILDER (0 LIBS)
+    // =========================================================
+    const CRC32_TABLE = (() => {
+      const table = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) {
+          c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+        }
+        table[i] = c >>> 0;
+      }
+      return table;
+    })();
+
+    function crc32Bytes(bytes) {
+      let crc = 0xffffffff;
+      for (let i = 0; i < bytes.length; i++) {
+        crc = CRC32_TABLE[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+      }
+      return (crc ^ 0xffffffff) >>> 0;
+    }
+
+    function escapeXml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&apos;");
+    }
+
+    function colIndexToName(idx) {
+      let n = idx + 1;
+      let s = "";
+      while (n > 0) {
+        const rem = (n - 1) % 26;
+        s = String.fromCharCode(65 + rem) + s;
+        n = Math.floor((n - 1) / 26);
+      }
+      return s;
+    }
+
+    function buildZipStore(entries) {
+      const enc = new TextEncoder();
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+
+      entries.forEach(({ name, content }) => {
+        const nameBytes = enc.encode(name);
+        const dataBytes = content instanceof Uint8Array ? content : enc.encode(content);
+        const crc = crc32Bytes(dataBytes);
+        const size = dataBytes.length;
+
+        const lh = new ArrayBuffer(30 + nameBytes.length);
+        const lv = new DataView(lh);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0x0800, true);
+        lv.setUint16(8, 0, true);
+        lv.setUint16(10, 0, true);
+        lv.setUint16(12, 0x5d79, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, size, true);
+        lv.setUint32(22, size, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lv.setUint16(28, 0, true);
+        new Uint8Array(lh, 30).set(nameBytes);
+
+        localParts.push(new Uint8Array(lh), dataBytes);
+
+        const ch = new ArrayBuffer(46 + nameBytes.length);
+        const cv = new DataView(ch);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint16(12, 0, true);
+        cv.setUint16(14, 0x5d79, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, size, true);
+        cv.setUint32(24, size, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint16(30, 0, true);
+        cv.setUint16(32, 0, true);
+        cv.setUint16(34, 0, true);
+        cv.setUint16(36, 0, true);
+        cv.setUint32(38, 0, true);
+        cv.setUint32(42, offset, true);
+        new Uint8Array(ch, 46).set(nameBytes);
+
+        centralParts.push(new Uint8Array(ch));
+        offset += 30 + nameBytes.length + size;
+      });
+
+      const cdSize = centralParts.reduce((acc, p) => acc + p.length, 0);
+      const eocd = new ArrayBuffer(22);
+      const ev = new DataView(eocd);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, entries.length, true);
+      ev.setUint16(10, entries.length, true);
+      ev.setUint32(12, cdSize, true);
+      ev.setUint32(16, offset, true);
+      ev.setUint16(20, 0, true);
+
+      const totalLen = offset + cdSize + 22;
+      const out = new Uint8Array(totalLen);
+      let cursor = 0;
+      localParts.forEach((p) => {
+        out.set(p, cursor);
+        cursor += p.length;
+      });
+      centralParts.forEach((p) => {
+        out.set(p, cursor);
+        cursor += p.length;
+      });
+      out.set(new Uint8Array(eocd), cursor);
+      return out;
+    }
+
+    function buildAttendanceXlsxBytes(state) {
+      const summary = computeAttSummary(state);
+      const rowsXml = [];
+
+      function cellStr(rowIdx, colIdx, val, styleId = 0) {
+        const ref = `${colIndexToName(colIdx)}${rowIdx}`;
+        const sAttr = styleId ? ` s="${styleId}"` : "";
+        return `<c r="${ref}" t="inlineStr"${sAttr}><is><t>${escapeXml(val)}</t></is></c>`;
+      }
+
+      function cellNum(rowIdx, colIdx, num, styleId = 0) {
+        const ref = `${colIndexToName(colIdx)}${rowIdx}`;
+        const sAttr = styleId ? ` s="${styleId}"` : "";
+        return `<c r="${ref}"${sAttr}><v>${num}</v></c>`;
+      }
+
+      // Row 1: Title
+      rowsXml.push(
+        `<row r="1">${cellStr(1, 0, "L사 월별 근무일지 (2026년 11월 · 1:출근 / 2:결근)", 1)}</row>`
+      );
+
+      // Row 2: Header
+      const headers = ["이름", "지점", "배정시간", "1일근무(h)"];
+      for (let d = 1; d <= ATT_DAYS_IN_MONTH; d++) {
+        headers.push(`${d}(${ATT_DOW_KO[(d - 1) % 7]})`);
+      }
+      headers.push("근무일수", "총근무시간(h)");
+      rowsXml.push(
+        `<row r="2">${headers.map((h, ci) => cellStr(2, ci, h, 2)).join("")}</row>`
+      );
+
+      // Rows 3..14: 12 Employees
+      summary.perEmp.forEach(({ emp, workDays, totalHours }, idx) => {
+        const r = idx + 3;
+        const cells = [
+          cellStr(r, 0, emp.name, 0),
+          cellStr(r, 1, emp.branch, 0),
+          cellStr(r, 2, emp.schedule, 0),
+          cellNum(r, 3, emp.dailyHours, 3),
+        ];
+        for (let d = 1; d <= ATT_DAYS_IN_MONTH; d++) {
+          const code = emp.days[d];
+          if (code === "1" || code === "2") {
+            cells.push(cellNum(r, 3 + d, Number(code), 0));
+          }
+        }
+        cells.push(cellNum(r, 34, workDays, 0));
+        cells.push(cellNum(r, 35, totalHours, 3));
+        rowsXml.push(`<row r="${r}">${cells.join("")}</row>`);
+      });
+
+      // Row 15: Summary Total Row
+      const sumRow = 15;
+      rowsXml.push(
+        `<row r="${sumRow}">${cellStr(sumRow, 0, "합계", 2)}${cellStr(sumRow, 1, `${summary.totalCount}명`, 2)}${cellNum(sumRow, 34, summary.totalWorkDays, 2)}${cellNum(sumRow, 35, summary.totalHours, 4)}</row>`
+      );
+
+      const colsXml =
+        `<cols>` +
+        `<col min="1" max="1" width="12" customWidth="1"/>` +
+        `<col min="2" max="2" width="12" customWidth="1"/>` +
+        `<col min="3" max="3" width="15" customWidth="1"/>` +
+        `<col min="4" max="4" width="12" customWidth="1"/>` +
+        `<col min="5" max="34" width="7" customWidth="1"/>` +
+        `<col min="35" max="35" width="11" customWidth="1"/>` +
+        `<col min="36" max="36" width="14" customWidth="1"/>` +
+        `</cols>`;
+
+      const sheetXml =
+        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
+        colsXml +
+        `<sheetData>${rowsXml.join("")}</sheetData>` +
+        `</worksheet>`;
+
+      const contentTypesXml =
+        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">` +
+        `<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>` +
+        `<Default Extension="xml" ContentType="application/xml"/>` +
+        `<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>` +
+        `<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>` +
+        `<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>` +
+        `</Types>`;
+
+      const rootRelsXml =
+        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+        `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>` +
+        `</Relationships>`;
+
+      const workbookXml =
+        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">` +
+        `<sheets><sheet name="2026년 11월 근무일지" sheetId="1" r:id="rId1"/></sheets>` +
+        `</workbook>`;
+
+      const wbRelsXml =
+        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+        `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>` +
+        `<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>` +
+        `</Relationships>`;
+
+      const stylesXml =
+        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
+        `<numFmts count="1"><numFmt numFmtId="164" formatCode="0.0"/></numFmts>` +
+        `<fonts count="2">` +
+        `<font><sz val="10"/><name val="Pretendard"/></font>` +
+        `<font><b/><sz val="10"/><name val="Pretendard"/></font>` +
+        `</fonts>` +
+        `<fills count="3">` +
+        `<fill><patternFill patternType="none"/></fill>` +
+        `<fill><patternFill patternType="gray125"/></fill>` +
+        `<fill><patternFill patternType="solid"><fgColor rgb="FFEFF6FF"/></patternFill></fill>` +
+        `</fills>` +
+        `<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>` +
+        `<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>` +
+        `<cellXfs count="5">` +
+        `<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>` +
+        `<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>` +
+        `<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>` +
+        `<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>` +
+        `<xf numFmtId="164" fontId="1" fillId="2" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>` +
+        `</cellXfs>` +
+        `<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>` +
+        `<dxfs count="0"/>` +
+        `</styleSheet>`;
+
+      return buildZipStore([
+        { name: "[Content_Types].xml", content: contentTypesXml },
+        { name: "_rels/.rels", content: rootRelsXml },
+        { name: "xl/workbook.xml", content: workbookXml },
+        { name: "xl/_rels/workbook.xml.rels", content: wbRelsXml },
+        { name: "xl/styles.xml", content: stylesXml },
+        { name: "xl/worksheets/sheet1.xml", content: sheetXml },
+      ]);
+    }
+
+    function downloadAttendanceXlsx() {
+      attState.excelVisited = true;
+      renderAttAll();
+
+      const bytes = buildAttendanceXlsxBytes(attState);
+      const blob = new Blob([bytes], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "근무일지_202611.xlsx";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+      if (btnAttDownloadXlsx) {
+        if (attXlsxBtnTimer) {
+          clearTimeout(attXlsxBtnTimer);
+          attXlsxBtnTimer = null;
+        }
+        btnAttDownloadXlsx.textContent = "근무일지_202611.xlsx 저장됨 ✓";
+        attXlsxBtnTimer = setTimeout(() => {
+          btnAttDownloadXlsx.textContent = ATT_XLSX_BTN_DEFAULT_LABEL;
+          attXlsxBtnTimer = null;
+        }, 2200);
+      }
+    }
+
+    // =========================================================
+    // 2-STEP SPOTLIGHT TOUR (#attTourLayer — v2 Role-Separated Targets)
+    // =========================================================
+    const ATT_TOUR_STEPS = [
+      {
+        getTarget: () => {
+          const checkinBtn = document.getElementById("btnAttCheckinToday");
+          if (checkinBtn && checkinBtn.offsetParent !== null) {
+            return checkinBtn;
+          }
+          return attPhoneFrame || attStageEmployee;
+        },
+        title: "1. 먼저 근무자 모바일 앱에서 출근 체크를 해보세요",
+        desc: "타이핑 없이 버튼 한 번만 누르면 출근 기록과 임의 수정 잠금이 바로 완료됩니다.",
+        nextLabel: "다음",
+      },
+      {
+        getTarget: () => btnAttRoleAdmin || attRoleBar,
+        title: "2. 상단 탭에서 관리자 PC 웹 화면으로 전환해 보세요",
+        desc: "근무자 화면과 분리된 넓은 관리자 화면에서 실시간 출결표, 달력 보정, 월별 엑셀 추출까지 한 번에 체험할 수 있습니다.",
+        nextLabel: "시작하기",
+      },
+    ];
+
+    function markAttTourDone() {
+      try {
+        localStorage.setItem(ATT_TOUR_STORAGE_KEY, "1");
+      } catch {
+        // Ignore storage errors
+      }
+    }
+
+    function positionAttTourStep() {
+      if (attTourIndex < 0 || !attTourLayer || attTourLayer.hidden) return;
+      const stepDef = ATT_TOUR_STEPS[attTourIndex];
+      if (!stepDef) return;
+
+      const margin = 16;
+      const gap = 14;
+      const vw = Math.min(window.innerWidth, document.documentElement.clientWidth || window.innerWidth);
+      const vh = Math.min(window.innerHeight, document.documentElement.clientHeight || window.innerHeight);
+      let target = stepDef.getTarget();
+      let rect = target ? target.getBoundingClientRect() : null;
+
+      if (!rect || rect.width === 0 || rect.height === 0) {
+        const fallbackEl = attPhoneFrame || attRoleBar || attStagesWrap;
+        if (fallbackEl) {
+          target = fallbackEl;
+          rect = target.getBoundingClientRect();
+        }
+      }
+
+      const cardRect = attTourCard.getBoundingClientRect();
+      const cardW = Math.min(cardRect.width || 340, vw - margin * 2);
+      const cardH = cardRect.height || 195;
+
+      if (!rect || rect.width === 0 || rect.height === 0) {
+        attTourSpotlight.style.top = `${margin}px`;
+        attTourSpotlight.style.left = `${margin}px`;
+        attTourSpotlight.style.width = "0px";
+        attTourSpotlight.style.height = "0px";
+        attTourCard.style.top = `${Math.max(margin, Math.floor((vh - cardH) / 2))}px`;
+        attTourCard.style.left = `${Math.max(margin, Math.floor((vw - cardW) / 2))}px`;
+        return;
+      }
+
+      const pad = 8;
+      const spotTop = Math.max(8, rect.top - pad);
+      const spotLeft = Math.max(8, rect.left - pad);
+      const spotWidth = Math.min(vw - 16, rect.width + pad * 2);
+      const spotHeight = Math.min(vh - 16, rect.height + pad * 2);
+
+      attTourSpotlight.style.top = `${spotTop}px`;
+      attTourSpotlight.style.left = `${spotLeft}px`;
+      attTourSpotlight.style.width = `${spotWidth}px`;
+      attTourSpotlight.style.height = `${spotHeight}px`;
+
+      let cardTop;
+      let cardLeft;
+
+      if (vw >= 920 && attTourIndex === 0) {
+        cardLeft = spotLeft + spotWidth + gap;
+        cardTop = Math.max(margin, spotTop - 16);
+      } else {
+        const spaceBelow = vh - (spotTop + spotHeight);
+        if (spaceBelow >= cardH + gap + margin) {
+          cardTop = spotTop + spotHeight + gap;
+        } else if (spotTop >= cardH + gap + margin) {
+          cardTop = spotTop - cardH - gap;
+        } else {
+          cardTop = margin + 62;
+        }
+        cardLeft = spotLeft;
+      }
+
+      cardTop = Math.max(margin, Math.floor(Math.min(cardTop, Math.max(margin, vh - Math.ceil(cardH) - margin))));
+      cardLeft = Math.max(margin, Math.floor(Math.min(cardLeft, Math.max(margin, vw - Math.ceil(cardW) - margin))));
+
+      attTourCard.style.top = `${cardTop}px`;
+      attTourCard.style.left = `${cardLeft}px`;
+    }
+
+    function renderAttTourStep(idx) {
+      if (!attTourLayer) return;
+      attTourIndex = idx;
+      const stepDef = ATT_TOUR_STEPS[idx];
+      if (!stepDef) {
+        closeAttTour(true);
+        return;
+      }
+      attTourProgress.textContent = `${idx + 1} / ${ATT_TOUR_STEPS.length}`;
+      attTourTitle.textContent = stepDef.title;
+      attTourDesc.textContent = stepDef.desc;
+      btnAttTourNext.textContent = stepDef.nextLabel;
+      if (attTourDots) {
+        [...attTourDots.children].forEach((dot, i) => {
+          dot.classList.toggle("is-active", i === idx);
+        });
+      }
+      attTourLayer.hidden = false;
+      requestAnimationFrame(() => {
+        positionAttTourStep();
+        if (btnAttTourNext) btnAttTourNext.focus({ preventScroll: true });
+      });
+    }
+
+    function startAttTour() {
+      if (!viewDemoAttendance || viewDemoAttendance.hidden) return;
+      cancelAttAnimations();
+      closeAttCalendarModal(false);
+      if (attTourIndex === -1 && document.activeElement instanceof HTMLElement) {
+        attTourPrevFocus = document.activeElement;
+      }
+      if (attState.activeRole !== "employee" || attState.empSubTab !== "today") {
+        attState.activeRole = "employee";
+        attState.empSubTab = "today";
+        renderAttAll();
+      }
+      renderAttTourStep(0);
+    }
+
+    closeAttTour = function dismissAttTour(persist = true, restoreFocus = true) {
+      const wasOpen = attTourIndex !== -1 || (attTourLayer && !attTourLayer.hidden);
+      attTourIndex = -1;
+      if (attTourLayer) attTourLayer.hidden = true;
+      if (persist) markAttTourDone();
+      if (wasOpen && restoreFocus) {
+        const visibleReplay = replayAttTourBtns.find(
+          (el) => el.isConnected && el.offsetParent !== null
+        );
+        const fallback =
+          (attTourPrevFocus &&
+          attTourPrevFocus.isConnected &&
+          attTourPrevFocus.offsetParent !== null
+            ? attTourPrevFocus
+            : visibleReplay) || attHeading;
+        if (fallback && typeof fallback.focus === "function") {
+          fallback.focus({ preventScroll: true });
+        }
+      }
+      attTourPrevFocus = null;
+    };
+
+    // =========================================================
+    // EVENT BINDINGS
+    // =========================================================
+    if (btnAttRoleEmp) {
+      btnAttRoleEmp.addEventListener("click", () => switchAttRole("employee"));
+    }
+
+    if (btnAttRoleAdmin) {
+      btnAttRoleAdmin.addEventListener("click", () => switchAttRole("admin"));
+    }
+
+    if (attRoleTablist) {
+      attRoleTablist.addEventListener("keydown", (e) => {
+        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+        e.preventDefault();
+        const nextRole = attState.activeRole === "employee" ? "admin" : "employee";
+        switchAttRole(nextRole);
+        const targetTab = nextRole === "employee" ? btnAttRoleEmp : btnAttRoleAdmin;
+        if (targetTab) targetTab.focus({ preventScroll: true });
+      });
+    }
+
+    if (btnAttResetGlobal) {
+      btnAttResetGlobal.addEventListener("click", resetAttDemo);
+    }
+
+    attEmpSubTabBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        attState.empSubTab = btn.dataset.empTab || "today";
+        renderAttAll();
+      });
+    });
+
+    if (btnAttGoEmpCalTab) {
+      btnAttGoEmpCalTab.addEventListener("click", () => {
+        attState.empSubTab = "calendar";
+        renderAttAll();
+      });
+    }
+
+    if (btnAttInlineGoAdmin) {
+      btnAttInlineGoAdmin.addEventListener("click", () => switchAttRole("admin", "kim"));
+    }
+
+    if (btnAttErrorDemoCal) {
+      btnAttErrorDemoCal.addEventListener("click", () => {
+        attState.errorStepIdx = (attState.errorStepIdx + 1) % ATT_ERROR_GUARD_STEPS.length;
+        renderAttAll();
+      });
+    }
+
+    // Delegated clicks inside View A & View B
+    if (attStagesWrap) {
+      attStagesWrap.addEventListener("click", (e) => {
+        if (e.target.closest("#btnAttCheckinToday")) {
+          handleKimCheckin();
+          return;
+        }
+
+        if (e.target.closest("#btnAttRegisterRes")) {
+          handleRegisterFutureRes();
+          return;
+        }
+
+        if (e.target.closest("#btnAttCancelRes")) {
+          handleCancelFutureRes();
+          return;
+        }
+
+        const roleSwitchBtn = e.target.closest("[data-switch-att-role]");
+        if (roleSwitchBtn) {
+          const role = roleSwitchBtn.dataset.switchAttRole;
+          const flashEmp = roleSwitchBtn.dataset.flashEmp || "";
+          switchAttRole(role, flashEmp);
+          return;
+        }
+
+        const subTabBtn = e.target.closest("[data-switch-emp-subtab]");
+        if (subTabBtn) {
+          attState.empSubTab = subTabBtn.dataset.switchEmpSubtab || "calendar";
+          renderAttAll();
+          return;
+        }
+
+        if (e.target.closest("[data-att-past-lock]")) {
+          attState.empSubTab = "calendar";
+          attState.pastToastVisible = true;
+          renderAttAll();
+          if (attPastToastTimer) clearTimeout(attPastToastTimer);
+          attPastToastTimer = setTimeout(() => {
+            attState.pastToastVisible = false;
+            renderAttAll();
+          }, 3200);
+          return;
+        }
+
+        const calBtn = e.target.closest("[data-open-cal-modal]");
+        if (calBtn) {
+          openAttCalendarModal(calBtn);
+          return;
+        }
+
+        const bannerFixBtn = e.target.closest("#btnAttBannerFixLee");
+        if (bannerFixBtn) {
+          openAttCalendarModal(bannerFixBtn);
+          return;
+        }
+
+        if (e.target.closest("#btnAttBannerGoExcel")) {
+          openAdminExcelSubTab();
+        }
+      });
+    }
+
+    attAdminSubTabBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nextTab = btn.dataset.adminTab || "live";
+        attState.adminSubTab = nextTab;
+        if (nextTab === "excel") {
+          attState.excelVisited = true;
+        }
+        renderAttAll();
+        if (nextTab === "excel") {
+          alignExcelToTotals();
+        }
+      });
+    });
+
+    if (btnAttToggleCalc) {
+      btnAttToggleCalc.addEventListener("click", () => {
+        const park = getEmpById("park");
+        if (!park) return;
+        attState.parkToggled = !attState.parkToggled;
+        park.schedule = attState.parkToggled ? "08:30~16:30" : "08:30~17:30";
+        park.dailyHours = attState.parkToggled ? 7.0 : 8.0;
+        attState.lastKimSync = false;
+        attState.flashEmpId = "park";
+        pushAuditLog({
+          ts: attState.parkToggled ? "2026-11-25 09:04:12" : "2026-11-25 09:04:29",
+          actor: "관리자 → 박도현",
+          badge: "근무시간 변경",
+          tone: "blue",
+          detail: attState.parkToggled
+            ? "배정 08:30~16:30 (1일 8.0h → 7.0h) · 월 합계 자동 재계산"
+            : "배정 08:30~17:30 (1일 7.0h → 8.0h) · 원래 근무시간 복원",
+        });
+        renderAttAll();
+        scheduleAttTimer(() => {
+          attState.flashEmpId = "";
+        }, 900);
+      });
+    }
+
+    if (btnAttDownloadXlsx) {
+      btnAttDownloadXlsx.addEventListener("click", downloadAttendanceXlsx);
+    }
+
+    if (btnCloseAttCalendarModal) {
+      btnCloseAttCalendarModal.addEventListener("click", () => closeAttCalendarModal(true));
+    }
+
+    if (attCalendarModal) {
+      attCalendarModal.addEventListener("click", (e) => {
+        if (e.target.closest("[data-att-modal-close]")) {
+          closeAttCalendarModal(true);
+        }
+      });
+    }
+
+    [btnModalStatus1, btnModalStatus2].forEach((btn) => {
+      if (!btn) return;
+      btn.addEventListener("click", () => {
+        attState.modalSelectedCode = btn.dataset.modalCode || "1";
+        renderModalCalendar();
+      });
+    });
+
+    if (btnSaveAttCorrection) {
+      btnSaveAttCorrection.addEventListener("click", handleAttSaveCorrection);
+    }
+
+    if (btnAttTourNext) {
+      btnAttTourNext.addEventListener("click", () => {
+        if (attTourIndex + 1 < ATT_TOUR_STEPS.length) {
+          renderAttTourStep(attTourIndex + 1);
+        } else {
+          closeAttTour(true);
+        }
+      });
+    }
+
+    if (btnAttTourSkip) {
+      btnAttTourSkip.addEventListener("click", () => closeAttTour(true));
+    }
+
+    if (attTourClickShield) {
+      attTourClickShield.addEventListener("click", () => closeAttTour(true));
+    }
+
+    replayAttTourBtns.forEach((btn) => {
+      btn.addEventListener("click", () => startAttTour());
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (attTourIndex !== -1 && attTourLayer && !attTourLayer.hidden) {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          closeAttTour(true);
+        } else if (e.key === "Tab") {
+          const focusables = [btnAttTourSkip, btnAttTourNext].filter(
+            (el) => el && !el.disabled && el.offsetParent !== null
+          );
+          if (focusables.length === 0) return;
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus({ preventScroll: true });
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus({ preventScroll: true });
+          } else if (!attTourCard.contains(document.activeElement)) {
+            e.preventDefault();
+            first.focus({ preventScroll: true });
+          }
+        }
+        return;
+      }
+
+      if (attCalendarModal && !attCalendarModal.hidden) {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          closeAttCalendarModal(true);
+        } else if (e.key === "Tab") {
+          const focusables = Array.from(
+            attCalendarModal.querySelectorAll(
+              'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+            )
+          ).filter((el) => el.offsetParent !== null);
+          if (focusables.length === 0) return;
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus({ preventScroll: true });
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus({ preventScroll: true });
+          } else if (!attCalendarModal.contains(document.activeElement)) {
+            e.preventDefault();
+            first.focus({ preventScroll: true });
+          }
+        }
+      }
+    });
+
+    window.addEventListener("resize", positionAttTourStep);
+    window.addEventListener("scroll", positionAttTourStep, { passive: true });
+
+    renderAttAll();
+  }
+
+  initAttendanceExcelDemo();
 
   applyRoute(false);
 })();
